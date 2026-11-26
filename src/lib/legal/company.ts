@@ -11,12 +11,12 @@ export const COMPANY = {
   /** "CNPJ 00.000.000/0001-00" or "CPF 000.000.000-00". */
   document: "CPF 714.159.794-80",
   /** Street, number, district, city - UF, CEP. */
-  address: "",
-  email: "",
+  address: "Rua Desembargador Motta Júnior, 54, Casa Amarela, Recife - PE, CEP 52051-360",
+  email: "rufinoclinical@gmail.com",
   phone: "(81) 99999-0804",
   /** Encarregado pelo tratamento de dados pessoais. */
   dpoName: "Matheus Guilherme Moreira de Lima",
-  dpoEmail: "",
+  dpoEmail: "rufinoclinical@gmail.com",
 };
 
 /** Date of the current version of the policies, shown on the pages ("1º de outubro de 2026"). */
