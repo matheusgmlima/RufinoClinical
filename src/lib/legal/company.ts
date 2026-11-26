@@ -5,17 +5,17 @@
 
 export const COMPANY = {
   /** Razão social (or the owner's full name, for a CPF). */
-  legalName: "",
+  legalName: "Matheus Guilherme Moreira de Lima",
   /** Name the customer sees, when different from the legal name. */
   tradeName: "Rufino Clinical",
   /** "CNPJ 00.000.000/0001-00" or "CPF 000.000.000-00". */
-  document: "",
+  document: "CPF 714.159.794-80",
   /** Street, number, district, city - UF, CEP. */
   address: "",
   email: "",
-  phone: "",
+  phone: "(81) 99999-0804",
   /** Encarregado pelo tratamento de dados pessoais. */
-  dpoName: "",
+  dpoName: "Matheus Guilherme Moreira de Lima",
   dpoEmail: "",
 };
 
