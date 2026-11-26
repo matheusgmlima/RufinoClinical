@@ -133,7 +133,7 @@ export function CartContents({ onNavigate, variant }: Props) {
             <dd>Calculado no checkout</dd>
           </div>
           <div className="flex items-baseline justify-between pt-2 text-ink">
-            <dt className="font-semibold">Total no Pix</dt>
+            <dt className="font-semibold">{quote && quote.pixDiscountPercent > 0 ? "Total no Pix" : "Total"}</dt>
             <dd className="text-xl font-semibold tabular-nums text-wine">
               {quote ? formatBRL(quote.pixTotalCents) : "..."}
             </dd>

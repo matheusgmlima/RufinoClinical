@@ -6,7 +6,9 @@ import { cardClaim } from "@/lib/money";
 export function Benefits({ settings }: { settings: StoreSettings }) {
   const card = cardClaim(settings) ?? "cartão de crédito";
   const items = [
-    { icon: PixLogo, title: `${settings.pixDiscountPercent}% off no Pix`, text: "Desconto aplicado no pagamento." },
+    settings.pixDiscountPercent > 0
+      ? { icon: PixLogo, title: `${settings.pixDiscountPercent}% off no Pix`, text: "Desconto aplicado no pagamento." }
+      : { icon: PixLogo, title: "Pix", text: "Pagamento aprovado na hora." },
     { icon: CreditCard, title: card[0].toUpperCase() + card.slice(1), text: "No cartão de crédito." },
     { icon: Truck, title: "Envio para todo o Brasil", text: "Frete calculado pelo CEP." },
     { icon: ShieldCheck, title: "Compra segura", text: "Dados protegidos e criptografados." },

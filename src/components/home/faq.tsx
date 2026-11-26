@@ -13,7 +13,7 @@ export function Faq({ settings }: { settings: StoreSettings }) {
   const items = [
     {
       q: "Quais formas de pagamento vocês aceitam?",
-      a: `Pix com ${settings.pixDiscountPercent}% de desconto, ${cardTerms(settings)} e boleto.`,
+      a: `Pix${settings.pixDiscountPercent > 0 ? ` com ${settings.pixDiscountPercent}% de desconto` : ""}, ${cardTerms(settings)} e boleto.`,
     },
     {
       q: "Qual é o prazo de entrega?",

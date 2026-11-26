@@ -11,13 +11,19 @@ import { MobileMenu } from "./mobile-menu";
 import { NavLinks } from "./nav-links";
 
 export function Header({ categories, settings }: { categories: Category[]; settings: StoreSettings | null }) {
-  const card = settings && cardClaim(settings);
+  // With no Pix discount and no installments the bar still says how to pay.
+  const offers = settings
+    ? [settings.pixDiscountPercent > 0 ? `${settings.pixDiscountPercent}% off no Pix` : null, cardClaim(settings)]
+        .filter(Boolean)
+        .join(" e ")
+    : "";
+  const bar = offers ? offers[0].toUpperCase() + offers.slice(1) : "Pix, cartão de crédito e boleto";
   return (
     <>
       {settings ? (
         <aside aria-label="Condições de pagamento" className="bg-wine text-cream">
           <p className="container-page flex h-9 items-center justify-center text-center text-xs font-medium tracking-wide">
-            {settings.pixDiscountPercent}% off no Pix{card ? ` e ${card}` : ""}
+            {bar}
           </p>
         </aside>
       ) : null}

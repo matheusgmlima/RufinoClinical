@@ -137,7 +137,9 @@ export function ProductPurchase({
               {variants.length > 1 ? <span className="font-medium text-ink-muted"> · {variant.name}</span> : null}
             </p>
             <p className="text-sm font-semibold text-wine tabular-nums">
-              {formatBRL(pixPriceCents(variant.priceCents, settings.pixDiscountPercent))} no Pix
+              {settings.pixDiscountPercent > 0
+                ? `${formatBRL(pixPriceCents(variant.priceCents, settings.pixDiscountPercent))} no Pix`
+                : formatBRL(variant.priceCents)}
             </p>
           </div>
           <Button onClick={handleAdd} disabled={soldOut}>

@@ -94,10 +94,12 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
                 </div>
 
                 <ul className="mt-9 space-y-3 border-t border-line pt-6 text-sm text-ink-muted">
-                  <li className="flex items-center gap-3">
-                    <PixLogo size={20} className="text-wine" aria-hidden="true" />
-                    {settings.pixDiscountPercent}% de desconto pagando com Pix
-                  </li>
+                  {settings.pixDiscountPercent > 0 ? (
+                    <li className="flex items-center gap-3">
+                      <PixLogo size={20} className="text-wine" aria-hidden="true" />
+                      {settings.pixDiscountPercent}% de desconto pagando com Pix
+                    </li>
+                  ) : null}
                   {delivery.local ? (
                     <li className="flex items-center gap-3">
                       <Moped size={20} className="shrink-0 text-wine" aria-hidden="true" />

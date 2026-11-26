@@ -17,8 +17,8 @@ export function Hero({ spotlight, settings }: { spotlight: ProductSummary | null
           className="rise-in mt-5 max-w-md text-base leading-relaxed sm:text-lg text-ink-muted text-pretty"
           style={{ "--i": 1 } as React.CSSProperties}
         >
-          Tapes, compressão e pós-operatório para fisioterapia dermatofuncional, escolhidos por fisioterapeuta.{" "}
-          {settings.pixDiscountPercent}% off no Pix.
+          Tapes, compressão e pós-operatório para fisioterapia dermatofuncional, escolhidos por fisioterapeuta.
+          {settings.pixDiscountPercent > 0 ? ` ${settings.pixDiscountPercent}% off no Pix.` : null}
         </p>
         <div className="rise-in mt-7 flex flex-wrap gap-3 sm:mt-9" style={{ "--i": 2 } as React.CSSProperties}>
           <ButtonLink href="/produtos" size="lg">
@@ -44,7 +44,9 @@ export function Hero({ spotlight, settings }: { spotlight: ProductSummary | null
                 <p className="text-xs font-medium text-ink-muted">Destaque</p>
                 <p className="truncate text-sm font-semibold text-ink">{spotlight.name}</p>
                 <p className="text-sm font-semibold text-wine tabular-nums">
-                  {formatBRL(pixPriceCents(spotlight.priceCents, settings.pixDiscountPercent))} no Pix
+                  {settings.pixDiscountPercent > 0
+                    ? `${formatBRL(pixPriceCents(spotlight.priceCents, settings.pixDiscountPercent))} no Pix`
+                    : formatBRL(spotlight.priceCents)}
                 </p>
               </div>
             </Link>
