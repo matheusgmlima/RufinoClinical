@@ -13,6 +13,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getDeliverySettings, getStoreSettings } from "@/lib/catalog/queries";
 import { publicEnv } from "@/lib/env/public";
 import { formatDateTime, formatDayMonth } from "@/lib/dates";
+import { COMPANY } from "@/lib/legal/company";
 import { installmentPlan } from "@/lib/money";
 import { isPayable, ORDER_STATUS_TONE, orderStatusLabel } from "@/lib/orders/status";
 import { cardRejectionMessage, type PaymentDisplay } from "@/lib/payments/gateway";
@@ -137,6 +138,13 @@ export default async function OrderPage({ params }: PageProps<"/pedido/[id]">) {
           <p className="mt-1 text-sm text-ink-muted">
             No app do seu banco, escolha Pix e leia o QR Code ou use o código copia e cola.
           </p>
+          {COMPANY.legalName && COMPANY.legalName !== COMPANY.tradeName ? (
+            // The bank shows the Mercado Pago account holder, not the store name.
+            <p className="mt-2 text-sm text-ink-muted">
+              O Pix aparece em nome de <strong className="text-ink">{COMPANY.legalName}</strong>, responsável pela{" "}
+              {COMPANY.tradeName}.
+            </p>
+          ) : null}
         </div>
         {display.qrCodeBase64 ? (
           <Image
