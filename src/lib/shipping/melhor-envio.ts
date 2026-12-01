@@ -3,6 +3,7 @@ import "server-only";
 import { publicEnv } from "@/lib/env/public";
 import { serverEnv } from "@/lib/env/server";
 import { COMPANY } from "@/lib/legal/company";
+import { allowExternalLookup } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -101,6 +102,8 @@ export async function ensureCarrierQuote(zip: string, items: CartItem[]): Promis
     // Something left the store: the database reports it, no point quoting.
     if (products.some((product) => product === null)) return false;
 
+    // Over budget: no quote stored, so the flat regional rate applies for now.
+    if (!(await allowExternalLookup())) return false;
     const services = await requestQuote(origin, zip, products);
     const ttl = services?.length ? QUOTE_TTL_MS : RETRY_AFTER_MS;
     const { error } = await createAdminClient()

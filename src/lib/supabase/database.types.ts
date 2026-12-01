@@ -855,6 +855,10 @@ export type Database = {
       }
       admin_status: { Args: never; Returns: string }
       cancel_order: { Args: { p_order_id: string }; Returns: boolean }
+      consume_rate_limit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number }
+        Returns: boolean
+      }
       create_order: {
         Args: {
           p_address_id: string

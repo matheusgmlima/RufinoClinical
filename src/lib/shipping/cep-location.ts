@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { allowExternalLookup } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { UFS } from "@/lib/validation/br";
@@ -63,6 +64,7 @@ export async function ensureCepLocation(cep: string): Promise<boolean> {
 }
 
 async function cachePlace(cep: string): Promise<boolean> {
+  if (!(await allowExternalLookup())) return false;
   const db = createAdminClient();
   const place = await fetchPlace(cep);
   if (!place) return false;

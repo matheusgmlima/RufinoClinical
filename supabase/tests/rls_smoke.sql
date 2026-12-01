@@ -82,6 +82,7 @@ select pg_temp.val('anon: estimate unknown CEP', '0', $q$select jsonb_array_leng
 select pg_temp.try('anon: estimate malformed CEP', 'blocked', $q$select public.estimate_shipping('0100100')$q$);
 select pg_temp.try('anon: distance function', 'blocked', $q$select private.cep_distance_km('01001000', '01310100')$q$);
 select pg_temp.try('anon: read carrier quotes', 'blocked', 'select * from public.shipping_quotes');
+select pg_temp.try('anon: consume rate limit', 'blocked', $q$select public.consume_rate_limit('lookup:x', 1000, 60)$q$);
 select pg_temp.try('anon: admin status', 'blocked', 'select public.admin_status()');
 select pg_temp.try('anon: delete account', 'blocked', 'select public.delete_my_account()');
 reset role;
@@ -108,6 +109,7 @@ select pg_temp.try('customer: cheaper local delivery', 'allowed rows=0', 'update
 select pg_temp.try('customer: write CEP cache', 'blocked', $q$insert into public.cep_locations (cep, state) values ('99999998', 'SP')$q$);
 select pg_temp.try('customer: move CEP closer', 'blocked', $q$update public.cep_locations set latitude = -23.56, longitude = -46.65$q$);
 select pg_temp.try('customer: write carrier quote', 'blocked', $q$insert into public.shipping_quotes (zip, origin_zip, items, services, expires_at) values ('01001000', '01310100', '[]', '[]', now() + interval '1 day')$q$);
+select pg_temp.try('customer: reset rate limit', 'blocked', $q$select public.consume_rate_limit('lookup:all', 100000, 1)$q$);
 select pg_temp.val('customer: admin status', 'none', 'select public.admin_status()');
 select pg_temp.try('customer: adjust stock', 'blocked', $q$select public.adjust_stock('00000000-0000-0000-0000-00000000b001', 5)$q$);
 select pg_temp.try('customer: delete account with open orders', 'blocked', 'select public.delete_my_account()');
