@@ -33,6 +33,7 @@ export default async function CheckoutPage() {
         pixDiscountPercent={settings.pixDiscountPercent}
         card={settings}
         pickup={delivery.pickup}
+        localCity={delivery.local ? (delivery.local.city ?? "nossa cidade") : null}
         enabled={paymentsEnabled()}
       />
     </div>

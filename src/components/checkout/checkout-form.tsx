@@ -40,6 +40,8 @@ type Props = {
   pixDiscountPercent: number;
   card: CardTerms;
   pickup: DeliverySettings["pickup"];
+  /** City of the same-day courier, when it is on. */
+  localCity: string | null;
   enabled: boolean;
 };
 
@@ -92,7 +94,16 @@ function Choice(props: {
   );
 }
 
-export function CheckoutForm({ addresses, defaultName, needsDocument, pixDiscountPercent, card, pickup, enabled }: Props) {
+export function CheckoutForm({
+  addresses,
+  defaultName,
+  needsDocument,
+  pixDiscountPercent,
+  card,
+  pickup,
+  localCity,
+  enabled,
+}: Props) {
   const router = useRouter();
   const { items, hydrated, clear } = useCart();
   const [addressId, setAddressId] = useState(addresses[0]?.id);
@@ -206,7 +217,10 @@ export function CheckoutForm({ addresses, defaultName, needsDocument, pixDiscoun
     <div className="mt-10 grid gap-10 lg:grid-cols-12">
       <div className="space-y-10 lg:col-span-7">
         <fieldset className="space-y-3">
-          <legend className="mb-4 text-lg font-semibold text-ink">Entrega</legend>
+          <legend className="mb-4 text-lg font-semibold text-ink">Endereço de entrega</legend>
+          {addresses.length === 0 ? (
+            <p className="text-sm text-ink-muted">Cadastre seu endereço para ver as formas de entrega e o frete.</p>
+          ) : null}
           {addresses.map((a) => (
             <Choice
               key={a.id}
@@ -233,10 +247,25 @@ export function CheckoutForm({ addresses, defaultName, needsDocument, pixDiscoun
           ) : null}
         </fieldset>
 
-        {quote?.shipping_options.length ? (
-          <fieldset className="space-y-3">
-            <legend className="mb-4 text-lg font-semibold text-ink">Forma de entrega</legend>
-            {sortShippingOptions(quote.shipping_options).map((option) => {
+        <fieldset className="space-y-3">
+          <legend className="mb-4 text-lg font-semibold text-ink">Forma de entrega</legend>
+          {!quote?.shipping_options.length ? (
+            <p className="rounded-2xl border border-dashed border-line p-4 text-sm text-ink-muted">
+              {selectedId
+                ? quoting
+                  ? "Calculando as formas de entrega para o seu endereço..."
+                  : "Não encontramos formas de entrega para este endereço. Confira o CEP ou fale com a gente."
+                : `Depois do endereço, as opções aparecem aqui: ${[
+                    localCity ? `entrega no mesmo dia em ${localCity} e região` : null,
+                    pickup ? "retirada grátis na loja (Pernambuco)" : null,
+                    "Correios para todo o Brasil",
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}.`}
+            </p>
+          ) : null}
+          {quote?.shipping_options.length ? (
+            sortShippingOptions(quote.shipping_options).map((option) => {
               const Icon = SHIPPING_ICON[option.method];
               const where =
                 option.method === "pickup" && pickup
@@ -256,9 +285,9 @@ export function CheckoutForm({ addresses, defaultName, needsDocument, pixDiscoun
                   detail={shippingDetail(option) + where}
                 />
               );
-            })}
-          </fieldset>
-        ) : null}
+            })
+          ) : null}
+        </fieldset>
 
         {needsDocument ? (
           <Field
