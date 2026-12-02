@@ -10,7 +10,14 @@ import { cardClaim } from "@/lib/money";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks } from "./nav-links";
 
-export function Header({ categories, settings }: { categories: Category[]; settings: StoreSettings | null }) {
+type Props = {
+  categories: Category[];
+  settings: StoreSettings | null;
+  /** Signed-in visitor (first name may be empty), or null. */
+  viewer: { firstName: string } | null;
+};
+
+export function Header({ categories, settings, viewer }: Props) {
   // With no Pix discount and no installments the bar still says how to pay.
   const offers = settings
     ? [settings.pixDiscountPercent > 0 ? `${settings.pixDiscountPercent}% off no Pix` : null, cardClaim(settings)]
@@ -38,10 +45,15 @@ export function Header({ categories, settings }: { categories: Category[]; setti
           <div className="ml-auto flex items-center gap-1">
             <Link
               href="/conta"
-              aria-label="Minha conta"
-              className="inline-flex size-11 items-center justify-center rounded-full text-ink transition hover:bg-ink/5"
+              aria-label={viewer?.firstName ? `Minha conta, ${viewer.firstName}` : "Minha conta"}
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-ink transition hover:bg-ink/5"
             >
-              <User size={24} aria-hidden="true" />
+              {viewer ? (
+                <span aria-hidden="true" className="hidden max-w-40 truncate text-sm font-medium sm:inline">
+                  {viewer.firstName ? `Olá, ${viewer.firstName}` : "Minha conta"}
+                </span>
+              ) : null}
+              <User size={24} weight={viewer ? "fill" : "regular"} aria-hidden="true" />
             </Link>
             <CartButton />
             <MobileMenu categories={categories} />

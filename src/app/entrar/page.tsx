@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Entrar" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/entrar">) {
   const params = await searchParams;
-  const next = safeNext(typeof params.next === "string" ? params.next : null);
+  const next = safeNext(typeof params.next === "string" ? params.next : null, "/");
   if (await getSessionUser()) redirect(next);
 
   return (

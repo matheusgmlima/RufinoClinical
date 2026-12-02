@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Criar conta" };
 
 export default async function SignupPage({ searchParams }: PageProps<"/cadastro">) {
   const params = await searchParams;
-  const next = safeNext(typeof params.next === "string" ? params.next : null);
+  const next = safeNext(typeof params.next === "string" ? params.next : null, "/");
   if (await getSessionUser()) redirect(next);
 
   return (

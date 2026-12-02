@@ -20,3 +20,17 @@ export async function requireUser(returnTo: string): Promise<SessionUser> {
   if (!user) redirect(`/entrar?next=${encodeURIComponent(returnTo)}`);
   return user;
 }
+
+/**
+ * Signed-in visitor for the store header: their first name, or "" when the profile has none.
+ * Null for visitors who are not signed in.
+ */
+export async function getViewer(): Promise<{ firstName: string } | null> {
+  const user = await getSessionUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  // RLS: the profile row is the user's own.
+  const { data } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+  const firstName = data?.full_name?.trim().split(/\s+/)[0] ?? "";
+  return { firstName: firstName.slice(0, 24) };
+}

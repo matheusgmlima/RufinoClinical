@@ -13,7 +13,7 @@ const OTP_TYPES: EmailOtpType[] = ["signup", "email", "recovery", "email_change"
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const next = safeNext(params.get("next"));
+  const next = safeNext(params.get("next"), "/");
   const tokenHash = params.get("token_hash");
   const type = params.get("type") as EmailOtpType | null;
   const code = params.get("code");

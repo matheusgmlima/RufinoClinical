@@ -6,6 +6,7 @@ import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
+import { getViewer } from "@/lib/auth/session";
 import { getCategories, getStoreSettings, type Category, type StoreSettings } from "@/lib/catalog/queries";
 import { publicEnv } from "@/lib/env/public";
 
@@ -37,20 +38,24 @@ export const viewport: Viewport = {
   themeColor: "#fbf7f4",
 };
 
-async function loadShell(): Promise<{ categories: Category[]; settings: StoreSettings | null }> {
+type Viewer = Awaited<ReturnType<typeof getViewer>>;
+
+async function loadShell(): Promise<{ categories: Category[]; settings: StoreSettings | null; viewer: Viewer }> {
+  // The greeting is a nicety: if it fails, the header just shows the account icon.
+  const viewer = getViewer().catch(() => null);
   try {
     const [categories, settings] = await Promise.all([getCategories(), getStoreSettings()]);
-    return { categories, settings };
+    return { categories, settings, viewer: await viewer };
   } catch {
     // The shell degrades to "Todos os produtos" and no promo bar if the catalog is briefly unavailable.
-    return { categories: [], settings: null };
+    return { categories: [], settings: null, viewer: await viewer };
   }
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Every page renders per request so Next.js can apply the CSP nonce from src/proxy.ts.
   await connection();
-  const { categories, settings } = await loadShell();
+  const { categories, settings, viewer } = await loadShell();
 
   return (
     <html lang="pt-BR" className={`${manrope.variable} h-full antialiased`}>
@@ -63,7 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             Pular para o conteúdo
           </a>
           <div data-storefront className="contents">
-            <Header categories={categories} settings={settings} />
+            <Header categories={categories} settings={settings} viewer={viewer} />
           </div>
           <main id="conteudo" className="flex flex-1 flex-col">
             {children}
