@@ -12,6 +12,7 @@ import { formatBRL, pixPriceCents } from "@/lib/money";
 import { Price } from "./price";
 import { useProductView } from "./product-view";
 import { ShippingCalculator } from "./shipping-calculator";
+import { StockAlertForm } from "./stock-alert-form";
 
 const LOW_STOCK = 5;
 
@@ -19,10 +20,13 @@ export function ProductPurchase({
   productName,
   variants,
   settings,
+  viewerEmail = "",
 }: {
   productName: string;
   variants: ProductVariant[];
   settings: StoreSettings;
+  /** Signed-in visitor's e-mail, to fill in the stock alert. */
+  viewerEmail?: string;
 }) {
   const firstAvailable = variants.find((v) => v.stock > 0) ?? variants[0];
   const { variantId, setVariantId } = useProductView();
@@ -122,7 +126,11 @@ export function ProductPurchase({
         </p>
       </div>
 
-      {!soldOut ? <ShippingCalculator variantId={variant.id} quantity={Math.min(quantity, maxQuantity)} /> : null}
+      {soldOut ? (
+        <StockAlertForm key={variant.id} variantId={variant.id} defaultEmail={viewerEmail} />
+      ) : (
+        <ShippingCalculator variantId={variant.id} quantity={Math.min(quantity, maxQuantity)} />
+      )}
 
       <div
         inert={!showBar}

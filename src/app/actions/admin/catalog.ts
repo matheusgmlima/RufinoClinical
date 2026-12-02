@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { adminClient } from "@/lib/auth/admin";
 import { SLUG_PATTERN, slugify } from "@/lib/catalog/slug";
+import { notifyStockAlerts } from "@/lib/email/stock-notify";
 import { fieldErrors, type FormState } from "@/lib/forms";
 import { parseBRL } from "@/lib/money";
 
@@ -171,6 +172,7 @@ export async function setProductActive(productId: string, active: boolean): Prom
   if (error || !data?.length) return { status: "error", message: "Não foi possível salvar. Atualize a página." };
 
   refreshProduct(productId);
+  if (active) await notifyStockAlerts(supabase);
   return { status: "ok", message: active ? "Produto publicado na loja." : "Produto escondido da loja." };
 }
 
@@ -315,6 +317,7 @@ export async function setStock(productId: string, variantId: string, seen: numbe
   if (error || data === null) return { status: "error", message: "Não foi possível salvar o estoque." };
 
   refreshProduct(productId);
+  if (delta > 0) await notifyStockAlerts(supabase);
   return { status: "ok", message: `Estoque salvo: ${data}.` };
 }
 

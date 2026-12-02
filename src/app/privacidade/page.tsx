@@ -53,6 +53,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Preferências:</strong> se você aceitou receber novidades por e-mail.
           </li>
+          <li>
+            <strong>Aviso de estoque:</strong> o e-mail que você deixa em &quot;Avise-me quando chegar&quot;. Ele é apagado
+            assim que o aviso é enviado, ou em até 180 dias se o produto não voltar.
+          </li>
         </List>
       </Section>
 
@@ -69,6 +73,9 @@ export default function PrivacyPage() {
           <li>
             Evitar fraudes e manter o site seguro, como a verificação de pagamentos e o registro de alterações feitas
             pela equipe: legítimo interesse (art. 7º, IX).
+          </li>
+          <li>
+            Avisar por e-mail que um produto voltou ao estoque, quando você pede: seu consentimento (art. 7º, I).
           </li>
           <li>
             Enviar novidades e promoções por e-mail: seu consentimento (art. 7º, I), que você pode retirar a qualquer
@@ -91,7 +98,7 @@ export default function PrivacyPage() {
             <strong>Vercel:</strong> hospedagem do site.
           </li>
           <li>
-            <strong>Resend:</strong> envio dos e-mails sobre seus pedidos.
+            <strong>Resend:</strong> envio dos e-mails sobre seus pedidos e dos avisos de estoque.
           </li>
           <li>
             <strong>Correios ou transportadora:</strong> nome, endereço e telefone para a entrega.

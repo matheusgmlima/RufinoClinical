@@ -8,6 +8,7 @@ import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { ProductView } from "@/components/product/product-view";
 import { getDeliverySettings, getProductBySlug, getProducts, getStoreSettings } from "@/lib/catalog/queries";
+import { getSessionUser } from "@/lib/auth/session";
 import { formatBRL } from "@/lib/money";
 import { formatCutoff } from "@/lib/shipping/options";
 
@@ -23,10 +24,11 @@ export async function generateMetadata({ params }: PageProps<"/produtos/[slug]">
 
 export default async function ProductPage({ params }: PageProps<"/produtos/[slug]">) {
   const { slug } = await params;
-  const [product, settings, delivery] = await Promise.all([
+  const [product, settings, delivery, viewer] = await Promise.all([
     getProductBySlug(slug),
     getStoreSettings(),
     getDeliverySettings(),
+    getSessionUser().catch(() => null),
   ]);
   if (!product) notFound();
 
@@ -90,7 +92,12 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
                 ) : null}
 
                 <div className="mt-8">
-                  <ProductPurchase productName={product.name} variants={product.variants} settings={settings} />
+                  <ProductPurchase
+                    productName={product.name}
+                    variants={product.variants}
+                    settings={settings}
+                    viewerEmail={viewer?.email ?? ""}
+                  />
                 </div>
 
                 <ul className="mt-9 space-y-3 border-t border-line pt-6 text-sm text-ink-muted">

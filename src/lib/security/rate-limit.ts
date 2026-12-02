@@ -14,6 +14,24 @@ async function visitorIp(): Promise<string> {
   return list.get("x-real-ip") ?? list.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 }
 
+// "Avise-me quando chegar" sign-ups: a person asks a few times; a script filling the table does not.
+const ALERTS_PER_VISITOR = { limit: 10, windowSeconds: 60 * 60 };
+
+/** Whether this visitor may sign up for another stock alert now. Fails open like the lookups. */
+export async function allowStockAlertRequest(): Promise<boolean> {
+  try {
+    const ip = (await visitorIp()).slice(0, 64);
+    const { data, error } = await createAdminClient().rpc("consume_rate_limit", {
+      p_key: `alert:${ip}`,
+      p_limit: ALERTS_PER_VISITOR.limit,
+      p_window_seconds: ALERTS_PER_VISITOR.windowSeconds,
+    });
+    return error ? true : data !== false;
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Whether this request may call an external API now. Counts the hit for the visitor and for the
  * whole store. If the counter itself fails, the call is allowed: a broken limiter must not break

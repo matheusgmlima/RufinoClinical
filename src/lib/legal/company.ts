@@ -20,7 +20,7 @@ export const COMPANY = {
 };
 
 /** Date of the current version of the policies, shown on the pages ("1º de outubro de 2026"). */
-export const POLICIES_UPDATED_AT = "1º de outubro de 2026";
+export const POLICIES_UPDATED_AT = "2 de dezembro de 2026";
 
 export function legalReady(): boolean {
   const { legalName, document, address, email, phone, dpoName, dpoEmail } = COMPANY;
