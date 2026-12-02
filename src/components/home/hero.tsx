@@ -1,12 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { LogoSymbol } from "@/components/brand/logo";
 import { ProductImage } from "@/components/product/product-image";
 import { ButtonLink } from "@/components/ui/button";
-import type { ProductSummary, StoreSettings } from "@/lib/catalog/queries";
+import type { ProductImage as ProductImageType, ProductSummary, StoreSettings } from "@/lib/catalog/queries";
 import { formatBRL, pixPriceCents } from "@/lib/money";
 
-export function Hero({ spotlight, settings }: { spotlight: ProductSummary | null; settings: StoreSettings }) {
+type Props = { spotlight: ProductSummary | null; backdrop: ProductImageType | null; settings: StoreSettings };
+
+export function Hero({ spotlight, backdrop, settings }: Props) {
   return (
     <section className="container-page grid items-center gap-8 pb-12 pt-8 lg:grid-cols-12 lg:gap-16 lg:pb-24 lg:pt-16">
       <div className="lg:col-span-6">
@@ -27,9 +30,19 @@ export function Hero({ spotlight, settings }: { spotlight: ProductSummary | null
         </div>
       </div>
 
-      {/* Brand panel. TODO: replace with a lifestyle photo (4:5) once the client sends it. */}
+      {/* Brand panel over a faded product photo. TODO: a lifestyle photo (4:5) once the client sends one. */}
       <div className="relative lg:col-span-6">
         <div className="relative aspect-[16/11] overflow-hidden rounded-[28px] bg-wine sm:aspect-[4/3] lg:aspect-[4/5]">
+          {backdrop ? (
+            <Image
+              src={backdrop.url}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover opacity-30 mix-blend-luminosity"
+            />
+          ) : null}
           <LogoSymbol className="absolute -right-[12%] -top-[6%] h-[118%] w-auto text-cream/[0.07]" />
           <div className="absolute -left-[20%] top-[34%] h-14 w-[95%] -rotate-[18deg] rounded-full bg-nude/90 sm:h-16" />
           <div className="absolute -left-[10%] top-[52%] h-10 w-[80%] rotate-[9deg] rounded-full bg-blush/25 sm:h-12" />

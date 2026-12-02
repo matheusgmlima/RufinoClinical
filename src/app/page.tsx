@@ -7,19 +7,26 @@ import { Faq } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
 import { Statement } from "@/components/home/statement";
 import { ProductCard } from "@/components/product/product-card";
-import { getCategories, getProducts, getStoreSettings } from "@/lib/catalog/queries";
+import { getCategories, getProducts, getStoreSettings, type ProductImage } from "@/lib/catalog/queries";
 
 export default async function Home() {
-  const [settings, featured, categories] = await Promise.all([
+  const [settings, featured, categories, products] = await Promise.all([
     getStoreSettings(),
     getProducts({ featured: true }),
     getCategories(),
+    getProducts(),
   ]);
   const spotlight = featured.find((p) => p.inStock) ?? null;
+  // Real product photos, faded, fill the brand panels; the first photographed product of each category.
+  const backdrop = spotlight?.image ?? products.find((p) => p.image)?.image ?? null;
+  const covers: Record<string, ProductImage> = {};
+  for (const product of products) {
+    if (product.image && product.category && !covers[product.category.slug]) covers[product.category.slug] = product.image;
+  }
 
   return (
     <>
-      <Hero spotlight={spotlight} settings={settings} />
+      <Hero spotlight={spotlight} backdrop={backdrop} settings={settings} />
       <Benefits settings={settings} />
 
       {featured.length > 0 ? (
@@ -40,7 +47,7 @@ export default async function Home() {
       ) : null}
 
       <Statement />
-      <CategoriesBento categories={categories} />
+      <CategoriesBento categories={categories} covers={covers} />
       <Faq settings={settings} />
     </>
   );

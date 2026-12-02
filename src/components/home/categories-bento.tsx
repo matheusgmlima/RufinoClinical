@@ -1,8 +1,9 @@
 import { ArrowRight } from "@phosphor-icons/react/ssr";
+import Image from "next/image";
 import Link from "next/link";
 
 import { LogoSymbol } from "@/components/brand/logo";
-import type { Category } from "@/lib/catalog/queries";
+import type { Category, ProductImage } from "@/lib/catalog/queries";
 
 // Four cells with distinct surfaces. Any other category count falls back to an even grid.
 const cells = [
@@ -12,7 +13,9 @@ const cells = [
   "bg-cream text-ink border border-line min-h-44 lg:min-h-56",
 ];
 
-export function CategoriesBento({ categories }: { categories: Category[] }) {
+type Props = { categories: Category[]; covers: Record<string, ProductImage> };
+
+export function CategoriesBento({ categories, covers }: Props) {
   if (categories.length === 0) return null;
   const bento = categories.length === 4;
 
@@ -24,12 +27,23 @@ export function CategoriesBento({ categories }: { categories: Category[] }) {
           const surface = bento ? cells[i] : "bg-blush text-ink min-h-56";
           const dark = surface.includes("bg-wine");
           const tinted = surface.includes("bg-nude");
+          const cover = covers[category.slug];
           return (
             <Link
               key={category.slug}
               href={`/produtos?categoria=${category.slug}`}
               className={`group relative flex flex-col justify-end overflow-hidden rounded-2xl p-6 lg:p-7 transition hover:-translate-y-0.5 ${surface}`}
             >
+              {cover ? (
+                // A product of the category, faded behind the text so the card is not empty.
+                <Image
+                  src={cover.url}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 33vw, 100vw"
+                  className={`object-cover transition duration-500 group-hover:scale-105 ${dark ? "opacity-25 mix-blend-luminosity" : "opacity-20"}`}
+                />
+              ) : null}
               {i === 0 && bento ? (
                 <LogoSymbol className="absolute -right-10 -top-8 h-[85%] w-auto text-cream/[0.08]" />
               ) : null}
