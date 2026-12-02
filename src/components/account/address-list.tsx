@@ -32,8 +32,13 @@ export function AddressList({ addresses, defaultName }: { addresses: Address[]; 
               ) : null}
             </div>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              {address.recipient_name}
-              <br />
+              {/* The title already shows the name when the address has no nickname. */}
+              {address.label ? (
+                <>
+                  {address.recipient_name}
+                  <br />
+                </>
+              ) : null}
               {address.street}, {address.number}
               {address.complement ? `, ${address.complement}` : ""}
               <br />

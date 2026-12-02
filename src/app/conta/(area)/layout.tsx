@@ -18,7 +18,7 @@ export default async function AccountLayout({ children }: LayoutProps<"/conta">)
     // Blush band with white cards, same contrast as the admin panel (DESIGN.md).
     <div className="flex flex-1 flex-col bg-blush/70">
       <div className="container-page grid flex-1 gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-16">
-        <aside className="space-y-6 lg:col-span-3">
+        <aside className="min-w-0 space-y-6 lg:col-span-3">
           <div>
             <p className="text-sm text-ink-muted">Minha conta</p>
             <p className="mt-1 truncate text-xl font-semibold text-ink">{firstName ? `Olá, ${firstName}` : user.email}</p>

@@ -14,8 +14,8 @@ const links = [
 export function AccountNav({ admin = false }: { admin?: boolean }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Minha conta" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-      <ul className="flex gap-2 lg:flex-col lg:gap-1">
+    <nav aria-label="Minha conta">
+      <ul className="flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap lg:gap-1">
         {links.map((link) => {
           const current = pathname === link.href;
           return (
@@ -23,8 +23,8 @@ export function AccountNav({ admin = false }: { admin?: boolean }) {
               <Link
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-5 text-sm font-medium transition lg:flex lg:w-full ${
-                  current ? "bg-wine text-cream" : "text-ink hover:bg-white"
+                className={`inline-flex h-10 items-center whitespace-nowrap rounded-full px-4 text-sm sm:px-5 font-medium transition lg:flex lg:w-full ${
+                  current ? "bg-wine text-cream" : "bg-white/60 text-ink hover:bg-white"
                 }`}
               >
                 {link.label}

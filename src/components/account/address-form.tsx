@@ -70,15 +70,6 @@ export function AddressForm({
       {state.status === "error" && state.message ? <FormAlert>{state.message}</FormAlert> : null}
       <input type="hidden" name="id" value={initial?.id ?? ""} />
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="recipient_name" label="Quem vai receber" error={errors.recipient_name}>
-          <Input id="recipient_name" autoComplete="name" defaultValue={initial?.recipient_name ?? defaultName} maxLength={120} error={errors.recipient_name} />
-        </Field>
-        <Field id="label" label="Apelido do endereço" error={errors.label} optional>
-          <Input id="label" placeholder="Casa, Clínica..." defaultValue={initial?.label ?? ""} maxLength={40} error={errors.label} />
-        </Field>
-      </div>
-
       <div className="grid gap-5 sm:grid-cols-[12rem_1fr]">
         <Field
           id="zip_code"
@@ -105,19 +96,21 @@ export function AddressForm({
         </Field>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-[8rem_1fr]">
+      <div className="grid grid-cols-[7rem_1fr] items-start gap-3 sm:grid-cols-[8rem_1fr] sm:gap-5">
         <Field id="number" label="Número" error={errors.number}>
           <Input id="number" defaultValue={initial?.number ?? ""} maxLength={20} error={errors.number} />
         </Field>
-        <Field id="complement" label="Complemento" error={errors.complement} optional>
-          <Input id="complement" autoComplete="address-line2" defaultValue={initial?.complement ?? ""} maxLength={80} error={errors.complement} />
+        <Field id="complement" label="Complemento" error={errors.complement}>
+          <Input id="complement" autoComplete="address-line2" placeholder="Opcional" defaultValue={initial?.complement ?? ""} maxLength={80} error={errors.complement} />
         </Field>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-[1fr_1fr_7rem]">
-        <Field id="district" label="Bairro" error={errors.district}>
-          <Input id="district" value={place.district} onChange={(e) => setPlace({ ...place, district: e.target.value })} maxLength={80} error={errors.district} />
-        </Field>
+      <div className="grid grid-cols-[1fr_6rem] gap-3 sm:grid-cols-[1fr_1fr_7rem] sm:gap-5">
+        <div className="col-span-2 sm:col-span-1">
+          <Field id="district" label="Bairro" error={errors.district}>
+            <Input id="district" value={place.district} onChange={(e) => setPlace({ ...place, district: e.target.value })} maxLength={80} error={errors.district} />
+          </Field>
+        </div>
         <Field id="city" label="Cidade" error={errors.city}>
           <Input id="city" autoComplete="address-level2" value={place.city} onChange={(e) => setPlace({ ...place, city: e.target.value })} maxLength={80} error={errors.city} />
         </Field>
@@ -138,6 +131,15 @@ export function AddressForm({
               </option>
             ))}
           </select>
+        </Field>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="recipient_name" label="Quem vai receber" error={errors.recipient_name}>
+          <Input id="recipient_name" autoComplete="name" defaultValue={initial?.recipient_name ?? defaultName} maxLength={120} error={errors.recipient_name} />
+        </Field>
+        <Field id="label" label="Apelido do endereço" error={errors.label} optional>
+          <Input id="label" placeholder="Casa, Clínica..." defaultValue={initial?.label ?? ""} maxLength={40} error={errors.label} />
         </Field>
       </div>
 
