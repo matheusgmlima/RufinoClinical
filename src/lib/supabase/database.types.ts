@@ -712,6 +712,38 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_alerts: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          user_id: string | null
+          variant_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          user_id?: string | null
+          variant_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          user_id?: string | null
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_alerts_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_movements: {
         Row: {
           actor_id: string | null
@@ -899,6 +931,19 @@ export type Database = {
           p_status_detail: string
         }
         Returns: string
+      }
+      request_stock_alert: {
+        Args: { p_email: string; p_user_id?: string; p_variant_id: string }
+        Returns: string
+      }
+      take_stock_alerts: {
+        Args: never
+        Returns: {
+          email: string
+          product_name: string
+          product_slug: string
+          variant_name: string
+        }[]
       }
     }
     Enums: {

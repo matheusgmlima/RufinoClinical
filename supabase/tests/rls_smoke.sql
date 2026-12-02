@@ -85,6 +85,9 @@ select pg_temp.try('anon: read carrier quotes', 'blocked', 'select * from public
 select pg_temp.try('anon: consume rate limit', 'blocked', $q$select public.consume_rate_limit('lookup:x', 1000, 60)$q$);
 select pg_temp.try('anon: admin status', 'blocked', 'select public.admin_status()');
 select pg_temp.try('anon: delete account', 'blocked', 'select public.delete_my_account()');
+select pg_temp.try('anon: read stock alerts', 'blocked', 'select * from public.stock_alerts');
+select pg_temp.try('anon: sign up for stock alert directly', 'blocked', $q$select public.request_stock_alert('00000000-0000-0000-0000-00000000b001', 'a@b.co')$q$);
+select pg_temp.try('anon: take stock alerts', 'blocked', 'select * from public.take_stock_alerts()');
 reset role;
 
 -- Customer ------------------------------------------------------------------------
@@ -113,6 +116,10 @@ select pg_temp.try('customer: reset rate limit', 'blocked', $q$select public.con
 select pg_temp.val('customer: admin status', 'none', 'select public.admin_status()');
 select pg_temp.try('customer: adjust stock', 'blocked', $q$select public.adjust_stock('00000000-0000-0000-0000-00000000b001', 5)$q$);
 select pg_temp.try('customer: delete account with open orders', 'blocked', 'select public.delete_my_account()');
+select pg_temp.try('customer: read stock alerts', 'blocked', 'select * from public.stock_alerts');
+select pg_temp.try('customer: write stock alert', 'blocked', $q$insert into public.stock_alerts (variant_id, email) values ('00000000-0000-0000-0000-00000000b001', 'x@y.co')$q$);
+select pg_temp.try('customer: sign up for stock alert directly', 'blocked', $q$select public.request_stock_alert('00000000-0000-0000-0000-00000000b001', 'a@b.co')$q$);
+select pg_temp.try('customer: take stock alerts', 'blocked', 'select * from public.take_stock_alerts()');
 reset role;
 
 set local role authenticated;
@@ -163,7 +170,7 @@ select pg_temp.try('admin: backdate product', 'blocked', $q$update public.produc
 select pg_temp.try('admin: add image', 'allowed rows=1', $q$insert into public.product_images (product_id, variant_id, storage_path, alt) values ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-00000000b001', 'products/a001/foto.jpg', 'Foto')$q$);
 select pg_temp.try('admin: image with variant of another product', 'blocked', $q$insert into public.product_images (product_id, variant_id, storage_path, alt) values ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-00000000b002', 'products/a001/outra.jpg', 'Outra')$q$);
 select pg_temp.try('admin: repoint image file', 'blocked', $q$update public.product_images set storage_path = 'products/x.jpg'$q$);
-select pg_temp.try('admin: edit image alt', 'allowed rows=1', $q$update public.product_images set alt = 'Foto nova', position = 1$q$);
+select pg_temp.try('admin: edit image alt', 'allowed rows=1', $q$update public.product_images set alt = 'Foto nova', position = 1 where product_id = '00000000-0000-0000-0000-00000000a001'$q$);
 select pg_temp.try('admin: edit settings', 'allowed rows=1', 'update public.store_settings set pix_discount_percent = 7');
 select pg_temp.try('admin: change settings row key', 'blocked', 'update public.store_settings set id = false');
 select pg_temp.try('admin: backdate settings', 'blocked', $q$update public.store_settings set updated_at = now() - interval '1 year'$q$);
@@ -173,6 +180,29 @@ select pg_temp.try('admin: create coupon', 'allowed rows=1', $q$insert into publ
 select pg_temp.try('admin: coupon with preset usage', 'blocked', $q$insert into public.coupons (code, discount_type, discount_value, redemptions_count) values ('PAINEL6', 'fixed', 500, 3)$q$);
 select pg_temp.try('admin: delete own account', 'blocked', 'select public.delete_my_account()');
 select pg_temp.try('admin: add internal note', 'allowed rows=1', $q$insert into public.order_notes (order_id, notes) values ('00000000-0000-0000-0000-0000000000d1', 'Nota interna')$q$);
+reset role;
+
+-- Stock alerts ("avise-me"): the server signs up, an admin restock hands them over once ---------
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal2","app_metadata":{}}';
+select pg_temp.val('admin: sell out TST-1', '0', $q$select public.adjust_stock('00000000-0000-0000-0000-00000000b001', -5)::text$q$);
+reset role;
+set local role service_role;
+select pg_temp.val('server: alert for sold-out variant', 'ok', $q$select public.request_stock_alert('00000000-0000-0000-0000-00000000b001', ' Ana@Example.com ')$q$);
+select pg_temp.val('server: same alert again', 'ok', $q$select public.request_stock_alert('00000000-0000-0000-0000-00000000b001', 'ana@example.com')$q$);
+select pg_temp.val('server: alerts stored once, lowercased', '1', $q$select count(*)::text from public.stock_alerts where email = 'ana@example.com'$q$);
+select pg_temp.val('server: alert with bad e-mail', 'invalid_email', $q$select public.request_stock_alert('00000000-0000-0000-0000-00000000b001', 'nao-e-email')$q$);
+select pg_temp.val('server: alert for a draft product', 'not_found', $q$select public.request_stock_alert('00000000-0000-0000-0000-00000000b002', 'ana@example.com')$q$);
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal2","app_metadata":{}}';
+select pg_temp.val('admin: nothing to send while sold out', '0', 'select count(*)::text from public.take_stock_alerts()');
+select pg_temp.val('admin: restock TST-1', '5', $q$select public.adjust_stock('00000000-0000-0000-0000-00000000b001', 5)::text$q$);
+select pg_temp.val('admin: takes the alert once', '1', 'select count(*)::text from public.take_stock_alerts()');
+select pg_temp.val('admin: taken alerts are gone', '0', 'select count(*)::text from public.take_stock_alerts()');
+reset role;
+set local role service_role;
+select pg_temp.val('server: alert for in-stock variant', 'in_stock', $q$select public.request_stock_alert('00000000-0000-0000-0000-00000000b001', 'ana@example.com')$q$);
 reset role;
 
 -- Payment integration (service role) ---------------------------------------------------
