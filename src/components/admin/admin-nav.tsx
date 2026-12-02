@@ -23,11 +23,12 @@ const LINKS: { href: string; label: string; icon: Icon }[] = [
   { href: "/admin/auditoria", label: "Auditoria", icon: ClockCounterClockwise },
 ];
 
-export function AdminNav() {
+/** Section links: a 2-column grid in the phone menu, a column in the sidebar. */
+export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Painel" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-      <ul className="flex gap-1 lg:flex-col">
+    <nav aria-label="Painel">
+      <ul className="grid grid-cols-2 gap-1 lg:flex lg:flex-col">
         {LINKS.map(({ href, label, icon: Icon }) => {
           const current = href === "/admin" ? pathname === href : pathname.startsWith(href);
           return (
@@ -35,7 +36,8 @@ export function AdminNav() {
               <Link
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className={`flex h-10 items-center gap-3 whitespace-nowrap rounded-full px-4 text-sm font-medium transition ${
+                onClick={onNavigate}
+                className={`flex h-11 items-center gap-3 whitespace-nowrap rounded-full px-4 text-sm font-medium transition ${
                   current ? "bg-cream text-wine-deep" : "text-cream/85 hover:bg-cream/10 hover:text-cream"
                 }`}
               >
