@@ -1,12 +1,10 @@
-import Link from "next/link";
-
 import { LogoSymbol } from "@/components/brand/logo";
-import { ProductImage } from "@/components/product/product-image";
 import { ButtonLink } from "@/components/ui/button";
 import type { ProductSummary, StoreSettings } from "@/lib/catalog/queries";
-import { formatBRL, pixPriceCents } from "@/lib/money";
 
-export function Hero({ spotlight, settings }: { spotlight: ProductSummary | null; settings: StoreSettings }) {
+import { HeroCarousel } from "./hero-carousel";
+
+export function Hero({ featured, settings }: { featured: ProductSummary[]; settings: StoreSettings }) {
   return (
     <section className="container-page grid items-center gap-8 pb-12 pt-8 lg:grid-cols-12 lg:gap-16 lg:pb-24 lg:pt-16">
       <div className="lg:col-span-6">
@@ -27,30 +25,14 @@ export function Hero({ spotlight, settings }: { spotlight: ProductSummary | null
         </div>
       </div>
 
-      {/* Brand panel. TODO: replace with a lifestyle photo (4:5) once the client sends it. */}
+      {/* Brand panel with the featured products sliding by. */}
       <div className="relative lg:col-span-6">
-        <div className="relative aspect-[16/11] overflow-hidden rounded-[28px] bg-wine sm:aspect-[4/3] lg:aspect-[4/5]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-wine sm:aspect-[4/3] lg:aspect-[4/5]">
           <LogoSymbol className="absolute -right-[12%] -top-[6%] h-[118%] w-auto text-cream/[0.07]" />
           <div className="absolute -left-[20%] top-[34%] h-14 w-[95%] -rotate-[18deg] rounded-full bg-nude/90 sm:h-16" />
           <div className="absolute -left-[10%] top-[52%] h-10 w-[80%] rotate-[9deg] rounded-full bg-blush/25 sm:h-12" />
 
-          {spotlight ? (
-            <Link
-              href={`/produtos/${spotlight.slug}`}
-              className="absolute inset-x-4 bottom-4 flex items-center gap-4 rounded-2xl bg-cream p-3 pr-5 shadow-[0_20px_50px_-20px_rgb(63_6_17/0.6)] transition hover:-translate-y-0.5 sm:inset-x-auto sm:left-6 sm:bottom-6 sm:w-80"
-            >
-              <ProductImage image={spotlight.image} sizes="72px" className="size-18 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-ink-muted">Destaque</p>
-                <p className="truncate text-sm font-semibold text-ink">{spotlight.name}</p>
-                <p className="text-sm font-semibold text-wine tabular-nums">
-                  {settings.pixDiscountPercent > 0
-                    ? `${formatBRL(pixPriceCents(spotlight.priceCents, settings.pixDiscountPercent))} no Pix`
-                    : formatBRL(spotlight.priceCents)}
-                </p>
-              </div>
-            </Link>
-          ) : null}
+          <HeroCarousel products={featured} />
         </div>
       </div>
     </section>

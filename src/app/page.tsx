@@ -16,7 +16,8 @@ export default async function Home() {
     getCategories(),
     getProducts(),
   ]);
-  const spotlight = featured.find((p) => p.inStock) ?? null;
+  // Hero carousel: featured products with a photo, in stock first.
+  const carousel = featured.filter((p) => p.image).toSorted((a, b) => Number(b.inStock) - Number(a.inStock));
   // Category cards show a faded product photo, featured products first: one per category.
   const photographed = [...featured, ...products].filter((p) => p.image);
   const covers: Record<string, ProductImage> = {};
@@ -26,7 +27,7 @@ export default async function Home() {
 
   return (
     <>
-      <Hero spotlight={spotlight} settings={settings} />
+      <Hero featured={carousel} settings={settings} />
       <Benefits settings={settings} />
 
       {featured.length > 0 ? (
