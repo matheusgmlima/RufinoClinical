@@ -44,8 +44,9 @@ export function Header({ categories, settings, viewer }: Props) {
           </Suspense>
           <div className="ml-auto flex items-center gap-1">
             <Link
-              href="/conta"
-              aria-label={viewer?.firstName ? `Minha conta, ${viewer.firstName}` : "Minha conta"}
+              // Signed out: straight to the login, which lands on the home page (not on /conta).
+              href={viewer ? "/conta" : "/entrar"}
+              aria-label={viewer ? (viewer.firstName ? `Minha conta, ${viewer.firstName}` : "Minha conta") : "Entrar"}
               className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-ink transition hover:bg-ink/5"
             >
               {viewer ? (
