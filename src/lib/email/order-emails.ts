@@ -1,5 +1,6 @@
 import { formatDateTime } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
+import { orderShippingLabel } from "@/lib/shipping/options";
 
 import { button, callout, escapeHtml, layout, paragraph, rows, strong } from "./layout";
 
@@ -155,5 +156,27 @@ export function orderEmail(kind: OrderEmailKind, order: EmailOrder, siteUrl: str
     subject,
     html: layout({ title, preheader, content: html, siteUrl }),
     text: [...text.filter(Boolean), "", "Rufino Clinical"].join("\n\n"),
+  };
+}
+
+/**
+ * Heads-up for the store team when an order is paid: who bought, what, how it ships, and a link
+ * straight to the order in the panel. Goes to the store inbox, never to the customer.
+ */
+export function storeSaleEmail(order: EmailOrder & { shipping_service?: string | null }, siteUrl: string): RenderedEmail {
+  const n = `#${order.number}`;
+  const items = summary(order);
+  const shipping = orderShippingLabel(order.shipping_method, order.shipping_service ?? null);
+  const panelUrl = `${siteUrl}/admin/pedidos/${order.id}`;
+  const subject = `Nova venda: pedido ${n} (${formatBRL(order.total_cents)})`;
+  const html =
+    paragraph(`Pagamento confirmado no pedido ${strong(n)} de ${strong(order.customer_name)}.`) +
+    callout(`Entrega: ${strong(shipping)}`) +
+    items.html +
+    button("Abrir no painel", panelUrl);
+  return {
+    subject,
+    html: layout({ title: "Nova venda", preheader: `${order.customer_name} · ${formatBRL(order.total_cents)} · ${shipping}`, content: html, siteUrl }),
+    text: [`Pagamento confirmado no pedido ${n} de ${order.customer_name}.`, `Entrega: ${shipping}`, items.text, `Painel: ${panelUrl}`, "", "Rufino Clinical"].join("\n\n"),
   };
 }
