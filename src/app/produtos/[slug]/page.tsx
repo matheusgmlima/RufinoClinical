@@ -11,8 +11,9 @@ import { getDeliverySettings, getProductBySlug, getProducts, getStoreSettings } 
 import { getSessionUser } from "@/lib/auth/session";
 import { publicEnv } from "@/lib/env/public";
 import { formatBRL } from "@/lib/money";
-import { jsonLd, productJsonLd } from "@/lib/seo/json-ld";
+import { productJsonLd } from "@/lib/seo/json-ld";
 import { formatCutoff } from "@/lib/shipping/options";
+import { JsonLdScript } from "@/components/seo/json-ld-script";
 
 export async function generateMetadata({ params }: PageProps<"/produtos/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -64,10 +65,7 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd(product, publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, ""))) }}
-      />
+      <JsonLdScript data={productJsonLd(product, publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, ""))} />
       <div className="container-page pb-20 pt-8 lg:pt-10">
         <nav aria-label="Você está em" className="text-sm text-ink-muted">
           <ol className="flex flex-wrap items-center gap-2">
