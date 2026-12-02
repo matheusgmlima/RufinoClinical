@@ -6,7 +6,7 @@ import { getDeliverySettings, getStoreSettings } from "@/lib/catalog/queries";
 import { paymentsEnabled } from "@/lib/payments/mercadopago";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Finalizar compra" };
+export const metadata: Metadata = { title: "Finalizar compra", robots: { index: false, follow: false } };
 
 export default async function CheckoutPage() {
   const user = await requireUser("/checkout");

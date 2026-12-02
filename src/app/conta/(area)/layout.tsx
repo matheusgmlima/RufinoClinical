@@ -1,10 +1,13 @@
 import { SignOut } from "@phosphor-icons/react/ssr";
+import type { Metadata } from "next";
 
 import { AccountNav } from "@/components/account/account-nav";
 import { signOut } from "@/app/actions/auth";
 import { getAdminStatus } from "@/lib/auth/admin";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AccountLayout({ children }: LayoutProps<"/conta">) {
   const user = await requireUser("/conta");

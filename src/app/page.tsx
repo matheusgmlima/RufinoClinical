@@ -8,6 +8,10 @@ import { Hero } from "@/components/home/hero";
 import { Statement } from "@/components/home/statement";
 import { ProductCard } from "@/components/product/product-card";
 import { getCategories, getProducts, getStoreSettings, type ProductImage } from "@/lib/catalog/queries";
+import { publicEnv } from "@/lib/env/public";
+import { jsonLd, storeJsonLd } from "@/lib/seo/json-ld";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [settings, featured, categories, products] = await Promise.all([
@@ -27,6 +31,10 @@ export default async function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(storeJsonLd(publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, ""))) }}
+      />
       <Hero featured={carousel} settings={settings} />
       <Benefits settings={settings} />
 

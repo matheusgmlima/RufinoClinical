@@ -25,7 +25,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCep } from "@/lib/validation/br";
 import { formatOrderNumber } from "@/lib/orders/number";
 
-export const metadata: Metadata = { title: "Pedido" };
+export const metadata: Metadata = { title: "Pedido", robots: { index: false, follow: false } };
 
 const STATUS_NOTE: Record<Enums<"order_status">, string> = {
   pending_payment: "O prazo de pagamento terminou. O pedido será cancelado automaticamente.",

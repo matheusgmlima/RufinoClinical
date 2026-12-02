@@ -6,7 +6,17 @@ import { ProductCard } from "@/components/product/product-card";
 import { ButtonLink } from "@/components/ui/button";
 import { getCategories, getProducts, getStoreSettings } from "@/lib/catalog/queries";
 
-export const metadata: Metadata = { title: "Produtos" };
+export async function generateMetadata({ searchParams }: PageProps<"/produtos">): Promise<Metadata> {
+  const { categoria } = await searchParams;
+  const current = (await getCategories()).find((c) => c.slug === categoria);
+  return {
+    title: current?.name ?? "Produtos",
+    description:
+      current?.description ??
+      "Cintas e sutiãs pós-operatórios, placas, leggings para lipedema, meias de compressão e kinesio tape para fisioterapia dermatofuncional.",
+    alternates: { canonical: current ? `/produtos?categoria=${current.slug}` : "/produtos" },
+  };
+}
 
 export default async function ProductsPage({ searchParams }: PageProps<"/produtos">) {
   const { categoria } = await searchParams;

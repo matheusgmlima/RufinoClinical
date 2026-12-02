@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/auth/login-form";
 import { safeNext } from "@/lib/auth/redirect";
 import { getSessionUser } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: false } };
 
 export default async function LoginPage({ searchParams }: PageProps<"/entrar">) {
   const params = await searchParams;

@@ -7,7 +7,7 @@ import { safeNext } from "@/lib/auth/redirect";
 import { getSessionUser } from "@/lib/auth/session";
 import { legalReady } from "@/lib/legal/company";
 
-export const metadata: Metadata = { title: "Criar conta" };
+export const metadata: Metadata = { title: "Criar conta", robots: { index: false, follow: false } };
 
 export default async function SignupPage({ searchParams }: PageProps<"/cadastro">) {
   const params = await searchParams;

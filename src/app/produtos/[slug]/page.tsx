@@ -9,7 +9,9 @@ import { ProductPurchase } from "@/components/product/product-purchase";
 import { ProductView } from "@/components/product/product-view";
 import { getDeliverySettings, getProductBySlug, getProducts, getStoreSettings } from "@/lib/catalog/queries";
 import { getSessionUser } from "@/lib/auth/session";
+import { publicEnv } from "@/lib/env/public";
 import { formatBRL } from "@/lib/money";
+import { jsonLd, productJsonLd } from "@/lib/seo/json-ld";
 import { formatCutoff } from "@/lib/shipping/options";
 
 export async function generateMetadata({ params }: PageProps<"/produtos/[slug]">): Promise<Metadata> {
@@ -19,6 +21,13 @@ export async function generateMetadata({ params }: PageProps<"/produtos/[slug]">
   return {
     title: product.seoTitle ?? product.name,
     description: product.seoDescription ?? product.shortDescription ?? undefined,
+    alternates: { canonical: `/produtos/${product.slug}` },
+    openGraph: {
+      type: "website",
+      title: product.name,
+      description: product.shortDescription ?? undefined,
+      images: product.images.slice(0, 1).map((image) => ({ url: image.url, alt: image.alt })),
+    },
   };
 }
 
@@ -55,6 +64,10 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd(product, publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, ""))) }}
+      />
       <div className="container-page pb-20 pt-8 lg:pt-10">
         <nav aria-label="Você está em" className="text-sm text-ink-muted">
           <ol className="flex flex-wrap items-center gap-2">

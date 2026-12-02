@@ -24,14 +24,15 @@ export const metadata: Metadata = {
     default: "Rufino Clinical | Fisioterapia dermatofuncional",
     template: "%s | Rufino Clinical",
   },
-  description: "Tapes, compressão e materiais de pós-operatório para fisioterapia dermatofuncional.",
+  description:
+    "Loja de fisioterapia dermatofuncional em Recife: cintas e sutiãs pós-operatórios, placas, leggings para lipedema, meias de compressão e kinesio tape. Envio para todo o Brasil.",
   openGraph: {
     type: "website",
     locale: "pt_BR",
     siteName: "Rufino Clinical",
   },
-  // Keep the store out of search engines until launch.
-  robots: { index: false, follow: false },
+  // Store pages are indexed; private ones (account, checkout, orders, login, admin) opt out on their own.
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
