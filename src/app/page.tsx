@@ -17,18 +17,16 @@ export default async function Home() {
     getProducts(),
   ]);
   const spotlight = featured.find((p) => p.inStock) ?? null;
-  // Real product photos fill the brand panels, featured products first: one per category.
+  // Category cards show a faded product photo, featured products first: one per category.
   const photographed = [...featured, ...products].filter((p) => p.image);
   const covers: Record<string, ProductImage> = {};
   for (const product of photographed) {
     if (product.category && !covers[product.category.slug]) covers[product.category.slug] = product.image!;
   }
-  // Hero: the first three featured photos (admin order); the first one is the tall tile.
-  const mosaic = featured.flatMap((p) => (p.image ? [p.image] : [])).slice(0, 3);
 
   return (
     <>
-      <Hero spotlight={spotlight} mosaic={mosaic} settings={settings} />
+      <Hero spotlight={spotlight} settings={settings} />
       <Benefits settings={settings} />
 
       {featured.length > 0 ? (
