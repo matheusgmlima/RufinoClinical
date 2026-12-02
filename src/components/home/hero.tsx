@@ -27,7 +27,7 @@ export function Hero({ featured, settings }: { featured: ProductSummary[]; setti
 
       {/* Brand panel with the featured products sliding by. */}
       <div className="relative lg:col-span-6">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-wine sm:aspect-[4/3] lg:aspect-[4/5]">
+        <div className="relative aspect-[16/11] overflow-hidden rounded-[28px] bg-wine sm:aspect-[4/3] lg:aspect-[4/5]">
           <LogoSymbol className="absolute -right-[12%] -top-[6%] h-[118%] w-auto text-cream/[0.07]" />
           <div className="absolute -left-[20%] top-[34%] h-14 w-[95%] -rotate-[18deg] rounded-full bg-nude/90 sm:h-16" />
           <div className="absolute -left-[10%] top-[52%] h-10 w-[80%] rotate-[9deg] rounded-full bg-blush/25 sm:h-12" />
