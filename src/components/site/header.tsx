@@ -1,6 +1,5 @@
 import { User } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { Suspense } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { CartButton } from "@/components/cart/cart-drawer";
@@ -39,9 +38,7 @@ export function Header({ categories, settings, viewer }: Props) {
           <Link href="/" aria-label="Rufino Clinical, página inicial" className="shrink-0 rounded-md">
             <Logo priority className="h-8 w-auto lg:h-9" />
           </Link>
-          <Suspense fallback={<NavLinks categories={categories} static />}>
-            <NavLinks categories={categories} />
-          </Suspense>
+          <NavLinks />
           <div className="ml-auto flex items-center gap-1">
             <Link
               // Signed out: straight to the login, which lands on the home page (not on /conta).
