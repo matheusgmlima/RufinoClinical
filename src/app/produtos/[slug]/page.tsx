@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
                   <Plus size={18} weight="bold" className="shrink-0 transition group-open:rotate-45" aria-hidden="true" />
                 </summary>
                 <div className="space-y-3 pb-5 text-sm leading-relaxed text-ink-muted">
-                  <p>{d.body}</p>
+                  <p className="whitespace-pre-line">{d.body}</p>
                   {d.extra ? <p>{d.extra}</p> : null}
                 </div>
               </details>
@@ -156,7 +156,7 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
               Sobre o produto
             </h2>
             {product.description ? (
-              <p className="mt-4 max-w-[65ch] leading-relaxed text-ink-muted">{product.description}</p>
+              <p className="mt-4 max-w-[65ch] whitespace-pre-line leading-relaxed text-ink-muted">{product.description}</p>
             ) : null}
             {product.anvisaRegistration ? (
               <p className="mt-4 text-sm text-ink-muted">Registro Anvisa: {product.anvisaRegistration}</p>
@@ -166,13 +166,13 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
             {product.usageInstructions ? (
               <div className="rounded-2xl bg-blush p-6">
                 <h3 className="font-semibold text-ink">Modo de uso</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{product.usageInstructions}</p>
+                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-muted">{product.usageInstructions}</p>
               </div>
             ) : null}
             {product.indications ? (
               <div className="rounded-2xl border border-line p-6">
                 <h3 className="font-semibold text-ink">Indicações</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{product.indications}</p>
+                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-muted">{product.indications}</p>
               </div>
             ) : null}
             {healthNotice}
