@@ -114,9 +114,10 @@ export async function refundOrder(id: string): Promise<ActionResult> {
     console.error("admin refund failed", err);
     return {
       error:
-        // 422 right after the payment: the gateway has not released the charge for refunds yet.
+        // 422: usually the account balance is short of the full amount (the gateway fee was already taken
+        // from what came in), or the charge was not released for refunds yet.
         err instanceof MpError && err.status === 422
-          ? "O Mercado Pago ainda não liberou o reembolso deste pagamento. Espere alguns minutos e tente de novo."
+          ? "O Mercado Pago recusou: o reembolso devolve o valor cheio, e a taxa já foi descontada do saldo. Confira se a conta do Mercado Pago tem saldo para cobrir o valor e tente de novo."
           : err instanceof MpError && err.status < 500
             ? "O Mercado Pago recusou o reembolso. Confira o pagamento no painel do Mercado Pago."
             : "O Mercado Pago não respondeu. Tente de novo em instantes.",
