@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Minus, Plus } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
-import { adjustStock, saveVariant } from "@/app/actions/admin/catalog";
+import { saveVariant, setStock } from "@/app/actions/admin/catalog";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import type { FormState } from "@/lib/forms";
 import { centsToField } from "@/lib/money";
 
-import { Checkbox, FormMessage, SelectField } from "./fields";
+import { Checkbox, FormMessage } from "./fields";
 import { useAdminForm } from "./use-admin-form";
 
 export type VariantValues = {
@@ -38,24 +40,13 @@ export function VariantForm({ productId, variant }: { productId: string; variant
   }, [state, variant]);
 
   return (
-    <form ref={form} onSubmit={onSubmit} className="grid gap-5" noValidate>
+    <form ref={form} onSubmit={onSubmit} className="grid gap-4" noValidate>
       <FormMessage state={state} />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field id={`${p}-name`} label="Nome da variante" error={errors.name} hint="Ex.: Bege, 5 cm, 250 ml.">
-          <Input id={`${p}-name`} name="name" defaultValue={variant?.name} maxLength={80} hint error={errors.name} />
-        </Field>
-        <Field id={`${p}-sku`} label="SKU (código interno)" error={errors.sku}>
-          <Input
-            id={`${p}-sku`}
-            name="sku"
-            defaultValue={variant?.sku}
-            maxLength={40}
-            autoComplete="off"
-            className="uppercase"
-            error={errors.sku}
-          />
-        </Field>
-        <Field id={`${p}-price`} label="Preço de venda (R$)" error={errors.price}>
+      <Field id={`${p}-name`} label="Nome" error={errors.name} hint={variant ? undefined : "Ex.: P, M, G ou Único."}>
+        <Input id={`${p}-name`} name="name" defaultValue={variant?.name} maxLength={80} hint={!variant} error={errors.name} />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field id={`${p}-price`} label="Preço (R$)" error={errors.price}>
           <Input
             id={`${p}-price`}
             name="price"
@@ -65,22 +56,21 @@ export function VariantForm({ productId, variant }: { productId: string; variant
             error={errors.price}
           />
         </Field>
-        <Field
-          id={`${p}-compare`}
-          label="Preço “de” (R$)"
-          error={errors.compare_at_price}
-          hint="Aparece riscado. Deixe em branco se não houver promoção."
-          optional
-        >
-          <Input
-            id={`${p}-compare`}
-            name="compare_at_price"
-            inputMode="decimal"
-            defaultValue={variant?.compare_at_price_cents ? centsToField(variant.compare_at_price_cents) : ""}
-            hint
-            error={errors.compare_at_price}
-          />
-        </Field>
+        {variant ? (
+          <Field id={`${p}-compare`} label="Preço riscado" error={errors.compare_at_price} optional>
+            <Input
+              id={`${p}-compare`}
+              name="compare_at_price"
+              inputMode="decimal"
+              defaultValue={variant.compare_at_price_cents ? centsToField(variant.compare_at_price_cents) : ""}
+              error={errors.compare_at_price}
+            />
+          </Field>
+        ) : (
+          <Field id={`${p}-stock`} label="Estoque" error={errors.initial_stock}>
+            <Input id={`${p}-stock`} name="initial_stock" inputMode="numeric" placeholder="0" error={errors.initial_stock} />
+          </Field>
+        )}
       </div>
 
       <fieldset className="grid gap-3">
@@ -125,73 +115,128 @@ export function VariantForm({ productId, variant }: { productId: string; variant
         </div>
       </fieldset>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field id={`${p}-position`} label="Ordem" error={errors.position} hint="Menor aparece primeiro.">
-          <Input
-            id={`${p}-position`}
-            name="position"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={9999}
-            defaultValue={variant?.position ?? 0}
-            hint
-            error={errors.position}
+      <details open={!!(errors.sku || errors.position || (!variant && errors.compare_at_price))}>
+        <summary className="cursor-pointer text-sm font-semibold text-wine">Mais opções</summary>
+        <div className="grid gap-4 pt-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Field id={`${p}-sku`} label="Código (SKU)" error={errors.sku} optional>
+              <Input
+                id={`${p}-sku`}
+                name="sku"
+                defaultValue={variant?.sku}
+                maxLength={40}
+                autoComplete="off"
+                className="uppercase"
+                error={errors.sku}
+              />
+            </Field>
+            <Field id={`${p}-position`} label="Ordem" error={errors.position}>
+              <Input
+                id={`${p}-position`}
+                name="position"
+                inputMode="numeric"
+                defaultValue={variant?.position ?? 0}
+                error={errors.position}
+              />
+            </Field>
+          </div>
+          {variant ? null : (
+            <Field id={`${p}-compare`} label="Preço riscado (R$)" error={errors.compare_at_price} optional>
+              <Input id={`${p}-compare`} name="compare_at_price" inputMode="decimal" error={errors.compare_at_price} />
+            </Field>
+          )}
+          <Checkbox
+            id={`${p}-active`}
+            name="is_active"
+            label="Disponível para venda"
+            defaultChecked={variant?.is_active ?? true}
           />
-        </Field>
-        {variant ? null : (
-          <Field id={`${p}-stock`} label="Estoque inicial" error={errors.initial_stock} optional>
-            <Input
-              id={`${p}-stock`}
-              name="initial_stock"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              defaultValue={0}
-              error={errors.initial_stock}
-            />
-          </Field>
-        )}
-      </div>
-      <Checkbox
-        id={`${p}-active`}
-        name="is_active"
-        label="Disponível para venda"
-        defaultChecked={variant?.is_active ?? true}
-      />
-      <Button type="submit" variant={variant ? "secondary" : "primary"} disabled={pending} className="justify-self-start">
-        {pending ? "Salvando..." : variant ? "Salvar variante" : "Adicionar variante"}
+        </div>
+      </details>
+
+      <Button type="submit" disabled={pending} className="w-full sm:w-auto sm:justify-self-start">
+        {pending ? "Salvando..." : variant ? "Salvar" : "Adicionar"}
       </Button>
     </form>
   );
 }
 
-/** Stock entry, exit/loss or customer return for one variant. */
-export function StockForm({ productId, variantId }: { productId: string; variantId: string }) {
-  const { state, errors, onSubmit, pending } = useAdminForm(adjustStock.bind(null, productId, variantId));
-  const form = useRef<HTMLFormElement>(null);
-  const p = `s-${variantId}`;
+const stepClass =
+  "inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition active:scale-95 disabled:opacity-40";
 
-  useEffect(() => {
-    if (state.status === "ok") form.current?.reset();
-  }, [state]);
+/** Stock as a number with − and +; Save appears once it changes. */
+export function StockStepper({ productId, variantId, stock }: { productId: string; variantId: string; stock: number }) {
+  const [value, setValue] = useState(String(stock));
+  const [result, setResult] = useState<FormState>({ status: "idle" });
+  const [pending, start] = useTransition();
+  const id = `stock-${variantId}`;
+  const parsed = /^\d{1,6}$/.test(value) ? Number(value) : null;
+  const current = parsed ?? stock;
+
+  function change(next: string) {
+    setResult({ status: "idle" });
+    setValue(next);
+  }
+
+  function save() {
+    if (parsed === null) {
+      setResult({ status: "error", message: "Use um número inteiro." });
+      return;
+    }
+    start(async () => {
+      const saved = await setStock(productId, variantId, stock, parsed).catch(() => null);
+      setResult(saved ?? { status: "error", message: "Sem conexão. Tente de novo." });
+    });
+  }
 
   return (
-    <form ref={form} onSubmit={onSubmit} className="grid gap-3" noValidate>
-      <FormMessage state={state} />
-      <div className="grid grid-cols-[1fr_7rem] gap-3 sm:grid-cols-[1fr_7rem_auto] sm:items-end">
-        <SelectField id={`${p}-kind`} name="kind" label="Tipo de ajuste" defaultValue="entrada" error={errors.kind}>
-          <option value="entrada">Entrada</option>
-          <option value="saida">Saída ou perda</option>
-          <option value="devolucao">Devolução</option>
-        </SelectField>
-        <Field id={`${p}-qty`} label="Quantidade" error={errors.quantity}>
-          <Input id={`${p}-qty`} name="quantity" type="number" inputMode="numeric" min={1} error={errors.quantity} />
-        </Field>
-        <Button type="submit" variant="secondary" disabled={pending} className="col-span-2 h-12 sm:col-span-1">
-          {pending ? "Ajustando..." : "Ajustar estoque"}
-        </Button>
+    <div className="grid gap-2">
+      <div className="flex items-center gap-2">
+        <label htmlFor={id} className="mr-auto text-sm font-semibold text-ink">
+          Estoque
+        </label>
+        <button
+          type="button"
+          className={stepClass}
+          onClick={() => change(String(Math.max(0, current - 1)))}
+          disabled={pending || current <= 0}
+          aria-label="Tirar 1"
+        >
+          <Minus size={18} aria-hidden="true" />
+        </button>
+        <input
+          id={id}
+          value={value}
+          inputMode="numeric"
+          onChange={(event) => change(event.target.value.replace(/\D/g, "").slice(0, 6))}
+          onFocus={(event) => event.target.select()}
+          className="h-12 w-16 rounded-xl border border-line bg-white text-center text-lg font-semibold tabular-nums text-ink focus:border-wine focus:outline-none focus:ring-2 focus:ring-wine/20"
+        />
+        <button
+          type="button"
+          className={stepClass}
+          onClick={() => change(String(current + 1))}
+          disabled={pending}
+          aria-label="Pôr mais 1"
+        >
+          <Plus size={18} aria-hidden="true" />
+        </button>
       </div>
-    </form>
+      {parsed !== stock ? (
+        <div className="flex gap-2">
+          <Button onClick={save} disabled={pending} className="flex-1">
+            {pending ? "Salvando..." : `Salvar estoque: ${parsed ?? "?"}`}
+          </Button>
+          <Button variant="ghost" onClick={() => change(String(stock))} disabled={pending}>
+            Desfazer
+          </Button>
+        </div>
+      ) : null}
+      {result.status === "error" && result.message ? (
+        <p role="alert" className="text-sm font-medium text-wine">
+          {result.message}
+        </p>
+      ) : null}
+    </div>
   );
 }

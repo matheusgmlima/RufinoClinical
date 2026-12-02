@@ -71,7 +71,7 @@ export function ImageUpload({ productId, defaultAlt }: { productId: string; defa
         className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-dashed border-wine/30 px-4 py-6 text-center text-sm hover:border-wine hover:bg-wine/5 ${pending ? "pointer-events-none opacity-60" : ""}`}
       >
         <span className="font-semibold text-wine">{pending ? "Enviando..." : "Escolher fotos"}</span>
-        <span className="text-xs text-ink-muted">JPG, PNG, WebP ou AVIF, até 5 MB cada. Fundo claro e quadradas ficam melhor.</span>
+        <span className="text-xs text-ink-muted">Até 5 MB cada. Quadradas ficam melhor.</span>
       </label>
       <input
         ref={input}
@@ -90,11 +90,22 @@ export function ImageUpload({ productId, defaultAlt }: { productId: string; defa
   );
 }
 
-/** One photo: preview, description, order, linked variant and delete. */
-export function ImageCard({ productId, image, variants }: { productId: string; image: AdminImage; variants: Variant[] }) {
+/** One photo: preview and delete; order, variant and description under "Editar". */
+export function ImageCard({
+  productId,
+  image,
+  variants,
+  cover,
+}: {
+  productId: string;
+  image: AdminImage;
+  variants: Variant[];
+  cover: boolean;
+}) {
   const { state, errors, onSubmit, pending } = useAdminForm(updateImage.bind(null, productId, image.id));
   const [removing, startRemove] = useTransition();
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [removeError, setRemoveError] = useState<string>();
   const p = `img-${image.id}`;
 
@@ -106,29 +117,53 @@ export function ImageCard({ productId, image, variants }: { productId: string; i
   }
 
   return (
-    <li className="grid gap-4 rounded-2xl border border-line p-4">
-      <div className="relative size-28 overflow-hidden rounded-xl bg-blush">
-        <Image src={image.url} alt="" fill sizes="7rem" className="object-cover" />
+    <li className="grid content-start gap-2">
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-blush">
+        <Image src={image.url} alt="" fill sizes="(min-width: 1280px) 12rem, 45vw" className="object-cover" />
+        {cover ? (
+          <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-ink">
+            Capa
+          </span>
+        ) : null}
       </div>
-      <form onSubmit={onSubmit} className="grid min-w-0 gap-3" noValidate>
+      {removeError ? <FormAlert>{removeError}</FormAlert> : null}
+      {confirming ? (
+        <div className="grid grid-cols-2 gap-2">
+          <Button onClick={remove} disabled={removing} className="px-2">
+            {removing ? "..." : "Excluir"}
+          </Button>
+          <Button variant="ghost" onClick={() => setConfirming(false)} disabled={removing} className="px-2">
+            Voltar
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-1">
+          <Button
+            variant="ghost"
+            onClick={() => setEditing(!editing)}
+            aria-expanded={editing}
+            className="h-9 px-3 text-wine"
+          >
+            {editing ? "Fechar" : "Editar"}
+          </Button>
+          <Button variant="ghost" onClick={() => setConfirming(true)} className="h-9 px-3 text-wine">
+            Excluir
+          </Button>
+        </div>
+      )}
+      <form onSubmit={onSubmit} className={editing ? "grid gap-3" : "hidden"} noValidate>
         <FormMessage state={state} />
-        {removeError ? <FormAlert>{removeError}</FormAlert> : null}
-        <Field id={`${p}-alt`} label="Descrição da foto" error={errors.alt} hint="Para quem usa leitor de tela.">
-          <Input id={`${p}-alt`} name="alt" defaultValue={image.alt} maxLength={200} hint error={errors.alt} />
+        <Field id={`${p}-position`} label="Ordem" error={errors.position} hint="A menor vira a capa.">
+          <Input
+            id={`${p}-position`}
+            name="position"
+            inputMode="numeric"
+            defaultValue={image.position}
+            hint
+            error={errors.position}
+          />
         </Field>
-        <div className="grid grid-cols-[5.5rem_1fr] gap-3">
-          <Field id={`${p}-position`} label="Ordem" error={errors.position}>
-            <Input
-              id={`${p}-position`}
-              name="position"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={9999}
-              defaultValue={image.position}
-              error={errors.position}
-            />
-          </Field>
+        {variants.length > 1 ? (
           <SelectField
             id={`${p}-variant`}
             name="variant_id"
@@ -143,26 +178,15 @@ export function ImageCard({ productId, image, variants }: { productId: string; i
               </option>
             ))}
           </SelectField>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="secondary" disabled={pending || removing}>
-            {pending ? "Salvando..." : "Salvar foto"}
-          </Button>
-          {confirming ? (
-            <>
-              <Button onClick={remove} disabled={removing}>
-                {removing ? "Excluindo..." : "Sim, excluir"}
-              </Button>
-              <Button variant="ghost" onClick={() => setConfirming(false)} disabled={removing}>
-                Voltar
-              </Button>
-            </>
-          ) : (
-            <Button variant="ghost" onClick={() => setConfirming(true)}>
-              Excluir
-            </Button>
-          )}
-        </div>
+        ) : (
+          <input type="hidden" name="variant_id" value={image.variant_id ?? ""} />
+        )}
+        <Field id={`${p}-alt`} label="Descrição" error={errors.alt}>
+          <Input id={`${p}-alt`} name="alt" defaultValue={image.alt} maxLength={200} error={errors.alt} />
+        </Field>
+        <Button type="submit" variant="secondary" disabled={pending || removing}>
+          {pending ? "Salvando..." : "Salvar"}
+        </Button>
       </form>
     </li>
   );

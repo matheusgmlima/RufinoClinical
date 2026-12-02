@@ -92,7 +92,6 @@ const productSchema = productBase.extend({
   seo_description: optional(160),
   position,
   is_featured: z.boolean(),
-  is_active: z.boolean(),
 });
 
 function productInput(formData: FormData) {
@@ -112,12 +111,12 @@ function productInput(formData: FormData) {
     seo_description: text(formData, "seo_description"),
     position: text(formData, "position") || "0",
     is_featured: checked(formData, "is_featured"),
-    is_active: checked(formData, "is_active"),
   };
 }
 
 const SLUG_TAKEN: FormState = {
   status: "error",
+  message: "Já existe um produto com este nome ou endereço.",
   fieldErrors: { slug: "Já existe um produto com este endereço. Escolha outro." },
 };
 
@@ -146,26 +145,33 @@ export async function updateProduct(productId: string, _prev: FormState, formDat
   const parsed = productSchema.safeParse(productInput(formData));
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error) };
 
-  if (parsed.data.is_active) {
-    const { count } = await supabase
-      .from("product_variants")
-      .select("id", { count: "exact", head: true })
-      .eq("product_id", productId)
-      .eq("is_active", true);
-    if (!count) {
-      return {
-        status: "error",
-        fieldErrors: { is_active: "Cadastre uma variante ativa antes de mostrar o produto na loja." },
-      };
-    }
-  }
-
   const { data, error } = await supabase.from("products").update(parsed.data).eq("id", productId).select("id");
   if (isUniqueViolation(error)) return SLUG_TAKEN;
   if (error || !data?.length) return { status: "error", message: "Não foi possível salvar. Atualize a página." };
 
   refreshProduct(productId);
-  return { status: "ok", message: parsed.data.is_active ? "Produto salvo e visível na loja." : "Produto salvo." };
+  return { status: "ok", message: "Produto salvo." };
+}
+
+/** Shows the product in the store or turns it back into a draft. */
+export async function setProductActive(productId: string, active: boolean): Promise<FormState> {
+  const supabase = await adminClient();
+  if (!supabase || !uuid.safeParse(productId).success || typeof active !== "boolean") return DENIED;
+
+  if (active) {
+    const { count } = await supabase
+      .from("product_variants")
+      .select("id", { count: "exact", head: true })
+      .eq("product_id", productId)
+      .eq("is_active", true);
+    if (!count) return { status: "error", message: "Adicione uma variante com preço antes de publicar." };
+  }
+
+  const { data, error } = await supabase.from("products").update({ is_active: active }).eq("id", productId).select("id");
+  if (error || !data?.length) return { status: "error", message: "Não foi possível salvar. Atualize a página." };
+
+  refreshProduct(productId);
+  return { status: "ok", message: active ? "Produto publicado na loja." : "Produto escondido da loja." };
 }
 
 /**
@@ -181,7 +187,7 @@ export async function deleteProduct(productId: string): Promise<FormState> {
   if (error?.code === "23503") {
     return {
       status: "error",
-      message: "Este produto já teve vendas ou movimentação de estoque. Desmarque “Mostrar na loja” para escondê-lo.",
+      message: "Este produto já teve vendas ou estoque. Use “Tirar da loja” para escondê-lo.",
     };
   }
   if (error || !data?.length) return { status: "error", message: "Não foi possível excluir. Atualize a página." };
@@ -199,7 +205,9 @@ const variantSchema = z
       .string()
       .trim()
       .toUpperCase()
-      .regex(/^[A-Z0-9-]{3,40}$/, "Use de 3 a 40 letras, números ou hífens."),
+      // Blank: one is made up, the team rarely needs its own code.
+      .transform((value) => value || `RC-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`)
+      .pipe(z.string().regex(/^[A-Z0-9-]{3,40}$/, "Use de 3 a 40 letras, números ou hífens.")),
     name: z.string().trim().min(1, "Informe o nome da variante.").max(80, "Use no máximo 80 caracteres."),
     price_cents: cents("Preço inválido. Exemplo: 49,90."),
     compare_at_price_cents: z.union([z.literal(""), cents("Preço inválido. Exemplo: 59,90.")]).transform(
@@ -282,46 +290,32 @@ export async function saveVariant(
   return { status: "ok", message: variantId ? "Variante salva." : "Variante adicionada." };
 }
 
-const STOCK_KINDS = {
-  entrada: { sign: 1, reason: "admin_adjustment" },
-  saida: { sign: -1, reason: "admin_adjustment" },
-  devolucao: { sign: 1, reason: "return" },
-} as const;
+const stockCount = z.coerce.number().int().min(0).max(100000);
 
-const stockSchema = z.object({
-  kind: z.enum(Object.keys(STOCK_KINDS) as [keyof typeof STOCK_KINDS], { error: "Escolha o tipo de ajuste." }),
-  quantity: z.coerce
-    .number({ error: "Informe a quantidade." })
-    .int("Use um número inteiro.")
-    .min(1, "Informe a quantidade.")
-    .max(100000, "Máximo de 100.000."),
-});
-
-/** Stock entry, exit/loss or customer return. The ledger records who did it and why. */
-export async function adjustStock(
-  productId: string,
-  variantId: string,
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+/**
+ * Sets a variant's stock to `target`. The change is relative to what the admin saw (`seen`), so a
+ * sale that happened meanwhile still counts. The ledger records it as a manual adjustment.
+ */
+export async function setStock(productId: string, variantId: string, seen: number, target: number): Promise<FormState> {
   const supabase = await adminClient();
   if (!supabase || !uuid.safeParse(productId).success || !uuid.safeParse(variantId).success) return DENIED;
-  const parsed = stockSchema.safeParse({ kind: text(formData, "kind"), quantity: text(formData, "quantity") });
-  if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error) };
+  const parsed = z.object({ seen: stockCount, target: stockCount }).safeParse({ seen, target });
+  if (!parsed.success) return { status: "error", message: "Use um número de 0 a 100.000." };
+  const delta = parsed.data.target - parsed.data.seen;
+  if (delta === 0) return { status: "ok" };
 
-  const { sign, reason } = STOCK_KINDS[parsed.data.kind];
   const { data, error } = await supabase.rpc("adjust_stock", {
     p_variant_id: variantId,
-    p_delta: sign * parsed.data.quantity,
-    p_reason: reason,
+    p_delta: delta,
+    p_reason: "admin_adjustment",
   });
   if (error?.code === "23514") {
-    return { status: "error", fieldErrors: { quantity: "A saída é maior que o estoque atual." } };
+    return { status: "error", message: "Algumas unidades acabaram de ser vendidas. Atualize a página." };
   }
-  if (error || data === null) return { status: "error", message: "Não foi possível ajustar o estoque." };
+  if (error || data === null) return { status: "error", message: "Não foi possível salvar o estoque." };
 
   refreshProduct(productId);
-  return { status: "ok", message: `Estoque atualizado: ${data} ${data === 1 ? "unidade" : "unidades"}.` };
+  return { status: "ok", message: `Estoque salvo: ${data}.` };
 }
 
 // Images ----------------------------------------------------------------------------------------

@@ -18,7 +18,7 @@ export default async function NewProductPage() {
       </Link>
       <AdminHeader
         title="Novo produto"
-        lead="Ele começa como rascunho. Depois você adiciona variantes, preço, estoque e fotos."
+        lead="Começa como rascunho. Preço, estoque e fotos vêm depois."
       />
       <div className="max-w-2xl">
         <Panel title="Dados do produto">

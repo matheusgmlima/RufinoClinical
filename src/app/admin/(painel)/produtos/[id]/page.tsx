@@ -7,8 +7,9 @@ import { deleteProduct } from "@/app/actions/admin/catalog";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { ImageCard, ImageUpload } from "@/components/admin/image-manager";
 import { ProductForm } from "@/components/admin/product-form";
-import { ActiveBadge, AdminHeader, Panel } from "@/components/admin/ui";
-import { StockForm, VariantForm } from "@/components/admin/variant-forms";
+import { PublishToggle } from "@/components/admin/publish-toggle";
+import { ActiveBadge, Panel } from "@/components/admin/ui";
+import { StockStepper, VariantForm } from "@/components/admin/variant-forms";
 import { requireAdmin } from "@/lib/auth/admin";
 import { productImageUrl } from "@/lib/catalog/images";
 import { formatDateTime } from "@/lib/dates";
@@ -51,56 +52,60 @@ export default async function AdminProductPage({ params }: PageProps<"/admin/pro
     .toSorted((a, b) => a.position - b.position)
     .map(({ storage_path, ...image }) => ({ ...image, url: productImageUrl(storage_path) }));
 
+  const total = variants.reduce((sum, variant) => sum + (variant.is_active ? variant.stock_quantity : 0), 0);
+
   return (
     <>
       <Link href="/admin/produtos" className="text-sm font-semibold text-wine hover:underline">
         ← Produtos
       </Link>
-      <AdminHeader
-        title={product.name}
-        lead={`Atualizado em ${formatDateTime(product.updated_at)}`}
-        action={
-          <span className="flex items-center gap-3">
+      <div className="mb-6 mt-3 grid gap-4 sm:flex sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{product.name}</h1>
+          <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-ink-muted">
+            <ActiveBadge active={product.is_active} />
+            <span className="tabular-nums">{total} em estoque</span>
             {product.is_active ? (
-              <Link href={`/produtos/${product.slug}`} className="text-sm font-semibold text-wine hover:underline">
+              <Link href={`/produtos/${product.slug}`} className="font-semibold text-wine hover:underline">
                 Ver na loja
               </Link>
             ) : null}
-            <ActiveBadge active={product.is_active} />
-          </span>
-        }
-      />
+          </p>
+        </div>
+        <PublishToggle productId={product.id} active={product.is_active} />
+      </div>
 
+      {/* Phone: one column in order of use (stock, photos, details). Wide screens: two columns. */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
-        <div className="grid content-start gap-6 xl:col-span-3">
-          <Panel title="Variantes e estoque">
+        <div className="contents xl:col-span-3 xl:grid xl:content-start xl:gap-6">
+          <Panel title="Estoque e preço">
             {variants.length ? (
-              <ul className="grid gap-4">
+              <ul className="grid gap-3">
                 {variants.map((variant) => (
-                  <li key={variant.id} className="grid gap-4 rounded-2xl border border-line p-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="font-semibold">
-                          {variant.name}
-                          {variant.is_active ? null : <span className="font-normal text-ink-muted"> · indisponível</span>}
-                        </p>
-                        <p className="text-xs text-ink-muted">SKU {variant.sku}</p>
-                      </div>
-                      <div className="text-right text-sm">
-                        <p className="tabular-nums">
-                          {variant.compare_at_price_cents ? (
-                            <s className="mr-2 text-ink-muted">{formatBRL(variant.compare_at_price_cents)}</s>
-                          ) : null}
-                          {formatBRL(variant.price_cents)}
-                        </p>
-                        <p className={`tabular-nums ${variant.stock_quantity <= 5 ? "font-semibold text-wine" : "text-ink-muted"}`}>
-                          {variant.stock_quantity} em estoque
-                        </p>
-                      </div>
+                  <li key={variant.id} className="grid gap-3 rounded-2xl border border-line p-4">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="min-w-0 font-semibold">
+                        {variant.name}
+                        {variant.is_active ? null : <span className="font-normal text-ink-muted"> · pausada</span>}
+                      </p>
+                      <p className="shrink-0 tabular-nums">
+                        {variant.compare_at_price_cents ? (
+                          <s className="mr-2 text-sm text-ink-muted">{formatBRL(variant.compare_at_price_cents)}</s>
+                        ) : null}
+                        {formatBRL(variant.price_cents)}
+                      </p>
                     </div>
-                    <StockForm productId={product.id} variantId={variant.id} />
-                    <details className="group border-t border-line pt-3">
-                      <summary className="cursor-pointer text-sm font-semibold text-wine">Editar variante</summary>
+                    {/* Keyed by the stock: a saved change comes back from the server and resets the field. */}
+                    <StockStepper
+                      key={variant.stock_quantity}
+                      productId={product.id}
+                      variantId={variant.id}
+                      stock={variant.stock_quantity}
+                    />
+                    <details className="border-t border-line pt-3">
+                      <summary className="cursor-pointer text-sm font-semibold text-wine">
+                        Editar preço e embalagem
+                      </summary>
                       <div className="pt-4">
                         <VariantForm productId={product.id} variant={variant} />
                       </div>
@@ -109,87 +114,85 @@ export default async function AdminProductPage({ params }: PageProps<"/admin/pro
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-ink-muted">
-                Nenhuma variante ainda. Todo produto precisa de pelo menos uma (mesmo que seja “Único”) para ter preço e
-                estoque.
-              </p>
+              <p className="text-sm text-ink-muted">Adicione a primeira variante (pode ser “Único”).</p>
             )}
-            <section aria-labelledby="new-variant" className="mt-5 rounded-2xl bg-cream/60 p-4">
-              <h3 id="new-variant" className="mb-4 font-semibold text-ink">
-                Adicionar variante
-              </h3>
-              <VariantForm productId={product.id} />
-            </section>
+            <details className="mt-3 rounded-2xl border border-dashed border-wine/30 p-4" open={!variants.length}>
+              <summary className="cursor-pointer font-semibold text-wine">+ Adicionar variante</summary>
+              <div className="pt-4">
+                <VariantForm productId={product.id} />
+              </div>
+            </details>
           </Panel>
 
-          <Panel title="Dados do produto">
-            <ProductForm product={fields} categories={categories ?? []} />
-          </Panel>
+          <div className="order-1 xl:order-none">
+            <Panel title="Dados do produto">
+              <ProductForm product={fields} categories={categories ?? []} />
+            </Panel>
+          </div>
         </div>
 
-        <div className="grid content-start gap-6 xl:col-span-2">
+        <div className="contents xl:col-span-2 xl:grid xl:content-start xl:gap-6">
           <Panel title="Fotos">
             <div className="grid gap-4">
               <ImageUpload productId={product.id} defaultAlt={product.name} />
               {images.length ? (
-                <ul className="grid gap-3">
-                  {images.map((image) => (
+                <ul className="grid grid-cols-2 gap-3">
+                  {images.map((image, index) => (
                     <ImageCard
                       key={image.id}
                       productId={product.id}
                       image={image}
+                      cover={index === 0}
                       variants={variants.map(({ id: variantId, name }) => ({ id: variantId, name }))}
                     />
                   ))}
                 </ul>
-              ) : (
-                <p className="text-sm text-ink-muted">Sem fotos. A primeira da ordem vira a capa.</p>
-              )}
+              ) : null}
             </div>
           </Panel>
 
-          <Panel title="Movimentações de estoque">
-            {movements?.length ? (
-              <ul className="divide-y divide-line text-sm">
-                {movements.map((movement) => (
-                  <li key={movement.id} className="flex items-center justify-between gap-3 py-2">
-                    <span className="min-w-0">
-                      <span className="block">
-                        {MOVEMENT_LABEL[movement.reason] ?? movement.reason}
-                        {movement.order ? (
-                          <>
-                            {" "}
-                            <Link href={`/admin/pedidos/${movement.order.id}`} className="text-wine hover:underline">
-                              #{movement.order.number}
-                            </Link>
-                          </>
-                        ) : null}
+          <details className="surface order-2 p-5 lg:p-6 xl:order-none">
+            <summary className="cursor-pointer text-lg font-semibold text-ink">Histórico de estoque</summary>
+            <div className="pt-4">
+              {movements?.length ? (
+                <ul className="divide-y divide-line text-sm">
+                  {movements.map((movement) => (
+                    <li key={movement.id} className="flex items-center justify-between gap-3 py-2">
+                      <span className="min-w-0">
+                        <span className="block">
+                          {MOVEMENT_LABEL[movement.reason] ?? movement.reason}
+                          {movement.order ? (
+                            <>
+                              {" "}
+                              <Link href={`/admin/pedidos/${movement.order.id}`} className="text-wine hover:underline">
+                                #{movement.order.number}
+                              </Link>
+                            </>
+                          ) : null}
+                        </span>
+                        <span className="block text-xs text-ink-muted">
+                          {movement.variant.name} · {formatDateTime(movement.created_at)}
+                        </span>
                       </span>
-                      <span className="block text-xs text-ink-muted">
-                        {movement.variant.name} · {formatDateTime(movement.created_at)}
+                      <span className={`tabular-nums font-semibold ${movement.delta > 0 ? "text-ink" : "text-wine"}`}>
+                        {movement.delta > 0 ? `+${movement.delta}` : movement.delta}
                       </span>
-                    </span>
-                    <span className={`tabular-nums font-semibold ${movement.delta > 0 ? "text-ink" : "text-wine"}`}>
-                      {movement.delta > 0 ? `+${movement.delta}` : movement.delta}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-ink-muted">Nenhuma movimentação.</p>
-            )}
-          </Panel>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-ink-muted">Nenhuma movimentação.</p>
+              )}
+            </div>
+          </details>
 
-          <Panel title="Excluir produto">
-            <p className="mb-3 text-sm text-ink-muted">
-              Só produtos sem vendas nem movimentação de estoque. Os demais ficam guardados como rascunho.
-            </p>
+          <div className="order-3 xl:order-none">
             <ConfirmDelete
               label="Excluir produto"
-              question={`Excluir “${product.name}”, suas variantes e fotos? Isso não pode ser desfeito.`}
+              question={`Excluir “${product.name}”? Isso não pode ser desfeito.`}
               action={deleteProduct.bind(null, product.id)}
             />
-          </Panel>
+          </div>
         </div>
       </div>
     </>

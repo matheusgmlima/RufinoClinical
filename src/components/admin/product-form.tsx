@@ -20,7 +20,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-/** New product (name, address, category) or the full edit form. */
+/** New product (name, category, brand) or the full edit form. Publishing has its own button. */
 export function ProductForm({ product, categories }: { product?: Product; categories: Category[] }) {
   const action = product ? updateProduct.bind(null, product.id) : createProduct;
   const { state, errors, onSubmit, pending } = useAdminForm(action);
@@ -32,14 +32,6 @@ export function ProductForm({ product, categories }: { product?: Product; catego
       <Section title="Identificação">
         <Field id="name" label="Nome do produto" error={errors.name}>
           <Input id="name" defaultValue={product?.name} maxLength={120} required error={errors.name} />
-        </Field>
-        <Field
-          id="slug"
-          label="Endereço na loja"
-          error={errors.slug}
-          hint="Aparece no link: /produtos/endereco. Deixe em branco para gerar pelo nome."
-        >
-          <Input id="slug" defaultValue={product?.slug} maxLength={120} autoComplete="off" hint error={errors.slug} />
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
           <SelectField id="category_id" label="Categoria" defaultValue={product?.category_id ?? ""} error={errors.category_id}>
@@ -54,20 +46,20 @@ export function ProductForm({ product, categories }: { product?: Product; catego
             <Input id="brand" defaultValue={product?.brand ?? ""} maxLength={80} error={errors.brand} />
           </Field>
         </div>
-        <TextAreaField
-          id="short_description"
-          label="Resumo"
-          hint="Uma ou duas frases. Aparece no card do produto."
-          defaultValue={product?.short_description ?? ""}
-          maxLength={300}
-          error={errors.short_description}
-          optional
-        />
       </Section>
 
       {product ? (
         <>
-          <Section title="Página do produto">
+          <Section title="Textos">
+            <TextAreaField
+              id="short_description"
+              label="Resumo"
+              hint="Aparece na lista de produtos."
+              defaultValue={product.short_description ?? ""}
+              maxLength={300}
+              error={errors.short_description}
+              optional
+            />
             <TextAreaField
               id="description"
               label="Descrição"
@@ -105,60 +97,49 @@ export function ProductForm({ product, categories }: { product?: Product; catego
             </Field>
           </Section>
 
-          <Section title="Busca no Google">
-            <Field
-              id="seo_title"
-              label="Título"
-              error={errors.seo_title}
-              hint="Até 70 caracteres. Em branco, usa o nome."
-              optional
-            >
-              <Input id="seo_title" defaultValue={product.seo_title ?? ""} maxLength={70} hint error={errors.seo_title} />
-            </Field>
-            <TextAreaField
-              id="seo_description"
-              label="Descrição"
-              hint="Até 160 caracteres. Em branco, usa o resumo."
-              rows={2}
-              defaultValue={product.seo_description ?? ""}
-              maxLength={160}
-              error={errors.seo_description}
-              optional
-            />
-          </Section>
-
-          <Section title="Vitrine">
-            <Field id="position" label="Ordem na lista" error={errors.position} hint="Menor aparece primeiro.">
-              <Input
-                id="position"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={9999}
-                defaultValue={product.position}
-                className="max-w-32"
-                hint
-                error={errors.position}
+          <details
+            className="border-t border-line pt-5"
+            open={!!(errors.slug || errors.seo_title || errors.seo_description || errors.position)}
+          >
+            <summary className="cursor-pointer text-sm font-semibold text-wine">Mais opções</summary>
+            <div className="grid gap-5 pt-5">
+              <Checkbox
+                id="is_featured"
+                label="Destacar na página inicial"
+                defaultChecked={product.is_featured}
+                error={errors.is_featured}
               />
-            </Field>
-            <Checkbox
-              id="is_featured"
-              label="Destacar na página inicial"
-              defaultChecked={product.is_featured}
-              error={errors.is_featured}
-            />
-            <Checkbox
-              id="is_active"
-              label="Mostrar na loja"
-              hint="Desmarcado, o produto fica como rascunho e só a equipe vê."
-              defaultChecked={product.is_active}
-              error={errors.is_active}
-            />
-          </Section>
+              <Field id="position" label="Ordem na lista" error={errors.position} hint="Menor aparece primeiro.">
+                <Input
+                  id="position"
+                  inputMode="numeric"
+                  defaultValue={product.position}
+                  className="max-w-32"
+                  hint
+                  error={errors.position}
+                />
+              </Field>
+              <Field id="slug" label="Endereço na loja" error={errors.slug} hint={`/produtos/${product.slug}`}>
+                <Input id="slug" defaultValue={product.slug} maxLength={120} autoComplete="off" hint error={errors.slug} />
+              </Field>
+              <Field id="seo_title" label="Título no Google" error={errors.seo_title} optional>
+                <Input id="seo_title" defaultValue={product.seo_title ?? ""} maxLength={70} error={errors.seo_title} />
+              </Field>
+              <TextAreaField
+                id="seo_description"
+                label="Descrição no Google"
+                rows={2}
+                defaultValue={product.seo_description ?? ""}
+                maxLength={160}
+                error={errors.seo_description}
+                optional
+              />
+            </div>
+          </details>
         </>
       ) : null}
 
-      <Button type="submit" disabled={pending} className="justify-self-start">
+      <Button type="submit" disabled={pending} className="w-full sm:w-auto sm:justify-self-start">
         {pending ? "Salvando..." : product ? "Salvar produto" : "Criar produto"}
       </Button>
     </form>
