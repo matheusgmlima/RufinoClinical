@@ -38,7 +38,11 @@ export class MpError extends Error {
 function errorReason(body: { errors?: unknown } | null) {
   if (!Array.isArray(body?.errors)) return "";
   return body.errors
-    .map((e: { code?: unknown; details?: unknown }) => [e?.code, ...(Array.isArray(e?.details) ? e.details : [])])
+    .map((e: { code?: unknown; message?: unknown; details?: unknown }) => [
+      e?.code,
+      e?.message,
+      ...(Array.isArray(e?.details) ? e.details : []),
+    ])
     .flat()
     .filter((part): part is string => typeof part === "string")
     .join("; ")

@@ -114,9 +114,12 @@ export async function refundOrder(id: string): Promise<ActionResult> {
     console.error("admin refund failed", err);
     return {
       error:
-        err instanceof MpError && err.status < 500
-          ? "O Mercado Pago recusou o reembolso. Confira o pagamento no painel do Mercado Pago."
-          : "O Mercado Pago não respondeu. Tente de novo em instantes.",
+        // 422 right after the payment: the gateway has not released the charge for refunds yet.
+        err instanceof MpError && err.status === 422
+          ? "O Mercado Pago ainda não liberou o reembolso deste pagamento. Espere alguns minutos e tente de novo."
+          : err instanceof MpError && err.status < 500
+            ? "O Mercado Pago recusou o reembolso. Confira o pagamento no painel do Mercado Pago."
+            : "O Mercado Pago não respondeu. Tente de novo em instantes.",
     };
   }
 }
