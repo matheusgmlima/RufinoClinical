@@ -8,7 +8,7 @@ export function Statement() {
           o que eu indicaria para as minhas pacientes.”
         </blockquote>
         <figcaption className="mt-5 text-sm md:mt-8">
-          <span className="font-semibold text-wine">Miffane Wanessa</span>
+          <span className="font-semibold text-wine">Millane Wanessa</span>
           <span className="text-ink-muted">, fisioterapeuta dermatofuncional</span>
         </figcaption>
       </figure>
