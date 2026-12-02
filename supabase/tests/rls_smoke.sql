@@ -3,6 +3,10 @@
 -- Every row in the result has an `expect` column; `ok` must be true for all rows.
 begin;
 
+-- Order numbers come from a sequence, which a rollback does not undo: remember where it was and
+-- put it back at the end, so running this test never skips real order numbers.
+create temp table seq_before as select last_value, is_called from public.orders_number_seq;
+
 -- Fixtures -------------------------------------------------------------------
 insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at) values
   ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cliente@teste.local', '{}', '{"full_name":"Cliente Teste"}', now(), now()),
@@ -352,6 +356,9 @@ update public.orders set expires_at = now() - interval '1 hour' where id in (sel
 select pg_temp.val('expired orders released', '1', 'select private.release_expired_orders()::text');
 select pg_temp.val('stock fully restored', '5', $q$select stock_quantity::text from public.product_variants where sku = 'TST-1'$q$);
 select pg_temp.val('stock ledger balances', '0', $q$select sum(delta)::text from public.stock_movements where order_id in (select id from placed)$q$);
+
+-- Back to the order number it was at (see the top of the file).
+select setval('public.orders_number_seq', last_value, is_called) from seq_before;
 
 select n, test, expect, outcome,
   case

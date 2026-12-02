@@ -4,6 +4,7 @@ import { whatsappUrl } from "@/lib/contact";
 import { orderShippingLabel } from "@/lib/shipping/options";
 
 import { button, callout, escapeHtml, layout, paragraph, rows, strong } from "./layout";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 // Transactional e-mails of an order, in the store's voice. Pure: the data comes in, subject, HTML
 // and plain text come out (the text version helps deliverability and old clients).
@@ -63,7 +64,7 @@ function summary(order: EmailOrder) {
 export function orderEmail(kind: OrderEmailKind, order: EmailOrder, siteUrl: string): RenderedEmail {
   const orderUrl = `${siteUrl}/pedido/${order.id}`;
   const hello = greeting(order.customer_name);
-  const n = `#${order.number}`;
+  const n = formatOrderNumber(order.number);
   const items = summary(order);
   let subject: string, title: string, preheader: string, html: string, text: string[];
 
@@ -172,7 +173,7 @@ export function orderEmail(kind: OrderEmailKind, order: EmailOrder, siteUrl: str
  * straight to the order in the panel. Goes to the store inbox, never to the customer.
  */
 export function storeSaleEmail(order: EmailOrder & { shipping_service?: string | null }, siteUrl: string): RenderedEmail {
-  const n = `#${order.number}`;
+  const n = formatOrderNumber(order.number);
   const items = summary(order);
   const shipping = orderShippingLabel(order.shipping_method, order.shipping_service ?? null);
   const panelUrl = `${siteUrl}/admin/pedidos/${order.id}`;

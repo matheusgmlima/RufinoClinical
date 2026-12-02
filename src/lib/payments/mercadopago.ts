@@ -10,6 +10,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import type { createClient } from "@/lib/supabase/server";
 
 import { isoDuration, money, mpOrderSchema, orderItems, splitName, toPaymentRecord, type MpOrder } from "./gateway";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 // Mercado Pago Checkout Transparente through the Orders API (/v1/orders): one order per charge attempt.
 const API = "https://api.mercadopago.com";
@@ -194,7 +195,7 @@ function orderBody(order: PayableOrder, payer: object, payment: object) {
     processing_mode: "automatic",
     external_reference: order.id,
     total_amount: money(order.total_cents), // always the database total, never a client value
-    description: `Pedido #${order.number} - Rufino Clinical`,
+    description: `Pedido ${formatOrderNumber(order.number)} - Rufino Clinical`,
     payer,
     shipment: { address: addressOf(order) },
     ...orderItems(order),

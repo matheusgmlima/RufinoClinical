@@ -8,6 +8,7 @@ import { formatLongDate } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
 import { ORDER_STATUS_TONE, orderStatusLabel } from "@/lib/orders/status";
 import { createClient } from "@/lib/supabase/server";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 export const metadata: Metadata = { title: "Meus pedidos" };
 
@@ -37,7 +38,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/conta">) 
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-ink">Pedido #{order.number}</p>
+                      <p className="font-semibold text-ink">Pedido {formatOrderNumber(order.number)}</p>
                       <p className="text-sm text-ink-muted">
                         {formatLongDate(order.created_at)} · {count} {count === 1 ? "item" : "itens"}
                       </p>

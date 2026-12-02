@@ -14,6 +14,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { productImageUrl } from "@/lib/catalog/images";
 import { formatDateTime } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 export const metadata: Metadata = { title: "Produto" };
 
@@ -165,7 +166,7 @@ export default async function AdminProductPage({ params }: PageProps<"/admin/pro
                             <>
                               {" "}
                               <Link href={`/admin/pedidos/${movement.order.id}`} className="text-wine hover:underline">
-                                #{movement.order.number}
+                                {formatOrderNumber(movement.order.number)}
                               </Link>
                             </>
                           ) : null}

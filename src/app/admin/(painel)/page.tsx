@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { formatDateTime, startOfMonthInSaoPaulo } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
 import type { Enums } from "@/lib/supabase/database.types";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 export const metadata: Metadata = { title: "Visão geral" };
 
@@ -107,7 +108,7 @@ export default async function AdminHomePage() {
                       className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:text-wine"
                     >
                       <span className="min-w-0">
-                        <span className="font-semibold">#{order.number}</span>{" "}
+                        <span className="font-semibold">{formatOrderNumber(order.number)}</span>{" "}
                         <span className="text-ink-muted">· {order.customer_name}</span>
                         <span className="block text-xs text-ink-muted">{formatDateTime(order.created_at)}</span>
                       </span>

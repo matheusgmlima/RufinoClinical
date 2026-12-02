@@ -3,6 +3,7 @@ import { formatBRL } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/orders/status";
 import { SHIPPING_METHOD_LABEL } from "@/lib/shipping/options";
 import { REGION_LABEL } from "@/lib/shipping/regions";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 // Turns audit_log rows (full old/new row snapshots written by private.audit_row) into what changed,
 // in words the team understands.
@@ -126,7 +127,7 @@ export function auditChanges(before: Data, after: Data): Change[] {
 export function auditSubject(table: string, before: Data, after: Data): string | null {
   const row = after ?? before;
   if (!row) return null;
-  if (table === "orders" && row.number) return `#${row.number}`;
+  if (table === "orders" && row.number) return formatOrderNumber(Number(row.number));
   if (table === "shipping_rates" && typeof row.region === "string") {
     return REGION_LABEL[row.region as keyof typeof REGION_LABEL] ?? row.region;
   }

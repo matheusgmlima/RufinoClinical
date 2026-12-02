@@ -12,6 +12,7 @@ import { formatBRL } from "@/lib/money";
 import { orderStatusLabel, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/orders/status";
 import { orderShippingLabel } from "@/lib/shipping/options";
 import { formatCep, formatDocument, formatPhone } from "@/lib/validation/br";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -66,7 +67,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
         ← Pedidos
       </Link>
       <AdminHeader
-        title={`Pedido #${order.number}`}
+        title={`Pedido ${formatOrderNumber(order.number)}`}
         lead={`${formatDateTime(order.created_at)}${order.payment_method ? ` · ${PAYMENT_METHOD_LABEL[order.payment_method]}` : ""}${order.installments && order.installments > 1 ? ` em ${order.installments}x` : ""}`}
         action={<StatusBadge status={order.status} method={order.shipping_method} />}
       />

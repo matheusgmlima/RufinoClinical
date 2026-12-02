@@ -23,6 +23,7 @@ import type { Enums } from "@/lib/supabase/database.types";
 import { whatsappUrl } from "@/lib/contact";
 import { createClient } from "@/lib/supabase/server";
 import { formatCep } from "@/lib/validation/br";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -88,7 +89,7 @@ export default async function OrderPage({ params }: PageProps<"/pedido/[id]">) {
   const deadline = new Date(display?.expiresAt ?? order.expires_at ?? order.created_at);
   const address = order.shipping_address as Address;
   const pickupWhatsapp =
-    order.shipping_method === "pickup" ? whatsappUrl(`Olá! Quero combinar a retirada do pedido #${order.number}.`) : null;
+    order.shipping_method === "pickup" ? whatsappUrl(`Olá! Quero combinar a retirada do pedido ${formatOrderNumber(order.number)}.`) : null;
 
   let panel: React.ReactNode;
   if (!open) {
@@ -191,7 +192,7 @@ export default async function OrderPage({ params }: PageProps<"/pedido/[id]">) {
       <div className="space-y-8 lg:col-span-7">
         <header className="space-y-2">
           <p className="text-sm text-ink-muted">Feito em {formatDateTime(order.created_at)}</p>
-          <h1 className="text-4xl font-semibold tracking-tight text-ink">Pedido #{order.number}</h1>
+          <h1 className="text-4xl font-semibold tracking-tight text-ink">Pedido {formatOrderNumber(order.number)}</h1>
           <p className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${ORDER_STATUS_TONE[order.status]}`}>
             {orderStatusLabel(order.status, order.shipping_method)}
           </p>

@@ -13,6 +13,7 @@ import { formatBRL } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/orders/status";
 import { SHIPPING_METHOD_SHORT } from "@/lib/shipping/options";
 import type { Enums } from "@/lib/supabase/database.types";
+import { formatOrderNumber } from "@/lib/orders/number";
 
 export const metadata: Metadata = { title: "Pedidos" };
 
@@ -107,7 +108,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                 className="grid gap-x-4 gap-y-1 py-4 hover:text-wine sm:grid-cols-[1fr_auto] sm:items-center"
               >
                 <span className="min-w-0">
-                  <span className="font-semibold">#{order.number}</span>{" "}
+                  <span className="font-semibold">{formatOrderNumber(order.number)}</span>{" "}
                   <span className="text-ink-muted">· {order.customer_name}</span>
                   <span className="block truncate text-xs text-ink-muted">
                     {formatDateTime(order.created_at)} · {order.customer_email}
