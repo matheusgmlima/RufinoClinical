@@ -33,14 +33,19 @@ export function cardClaim(terms: CardTerms): string | null {
 }
 
 /**
- * Offer for an amount: "3x de R$ 33,27 sem juros", or "até 6x no cartão" when no installment is
+ * Offer for an amount: "3x de R$ 33,27 sem juros", or "em até 6x no cartão" when no installment is
  * interest-free (the gateway shows the buyer's interest). Null when it cannot be split.
  */
 export function cardOffer(cents: number, terms: CardTerms): string | null {
   const free = installmentPlan(cents, terms.interestFreeInstallments, terms.minInstallmentCents);
   if (free.count > 1) return `${free.count}x de ${formatBRL(free.amountCents)} sem juros`;
   const count = installmentPlan(cents, terms.maxInstallments, terms.minInstallmentCents).count;
-  return count > 1 ? `até ${count}x no cartão` : null;
+  return count > 1 ? `em até ${count}x no cartão` : null;
+}
+
+/** The offer as a line under a price: "ou 3x de R$ 33,27 sem juros" or "Parcele em até 6x no cartão". */
+export function cardOfferLine(offer: string): string {
+  return offer.endsWith("sem juros") ? `ou ${offer}` : `Parcele ${offer}`;
 }
 
 /**

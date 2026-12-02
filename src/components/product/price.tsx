@@ -1,5 +1,5 @@
 import type { StoreSettings } from "@/lib/catalog/queries";
-import { cardOffer, formatBRL, pixPriceCents } from "@/lib/money";
+import { cardOffer, cardOfferLine, formatBRL, pixPriceCents } from "@/lib/money";
 
 type Props = {
   priceCents: number;
@@ -25,7 +25,7 @@ export function Price({ priceCents, compareAtPriceCents, settings, size = "sm", 
           {formatBRL(priceCents)}
         </span>
       </p>
-      {offer ? <p className={`text-ink-muted ${large ? "text-sm" : "text-xs"}`}>ou {offer}</p> : null}
+      {offer ? <p className={`text-ink-muted ${large ? "text-sm" : "text-xs"}`}>{cardOfferLine(offer)}</p> : null}
       {settings.pixDiscountPercent > 0 ? (
         <p className={`font-semibold text-wine tabular-nums ${large ? "text-base" : "text-xs"}`}>
           {formatBRL(pix)} no Pix

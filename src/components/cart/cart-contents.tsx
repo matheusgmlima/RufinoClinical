@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { LogoSymbol } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
-import { formatBRL } from "@/lib/money";
+import { cardOfferLine, formatBRL } from "@/lib/money";
 
 import { useCart, useCartQuote } from "./cart-provider";
 
@@ -142,8 +142,8 @@ export function CartContents({ onNavigate, variant }: Props) {
             <p className="text-right text-xs text-ink-muted">
               {/* Without a Pix discount the card price is the same total: just the installments. */}
               {quote.pixTotalCents === quote.subtotalCents
-                ? `ou ${quote.cardOffer}`
-                : `ou ${formatBRL(quote.subtotalCents)} em ${quote.cardOffer}`}
+                ? cardOfferLine(quote.cardOffer)
+                : `ou ${formatBRL(quote.subtotalCents)} ${quote.cardOffer.endsWith("sem juros") ? "em " : ""}${quote.cardOffer}`}
             </p>
           ) : null}
         </dl>

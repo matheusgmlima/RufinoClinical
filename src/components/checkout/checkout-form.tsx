@@ -376,7 +376,7 @@ export function CheckoutForm({
             {selectedId ? "Calculando..." : "Cadastre um endereço para ver o frete e o total."}
           </p>
         )}
-        {offer ? <p className="text-right text-xs text-ink-muted">em {offer}</p> : null}
+        {offer ? <p className="text-right text-xs text-ink-muted">{offer.endsWith("sem juros") ? `em ${offer}` : offer}</p> : null}
 
         {blocking.length > 0 ? (
           <FormAlert>

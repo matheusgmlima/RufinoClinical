@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cardClaim, cardOffer, centsToField, formatBRL, installmentPlan, parseBRL, pixPriceCents } from "./money";
+import { cardClaim, cardOffer, cardOfferLine, centsToField, formatBRL, installmentPlan, parseBRL, pixPriceCents } from "./money";
 
 describe("formatBRL", () => {
   it("formats cents as Brazilian reais", () => {
@@ -44,7 +44,9 @@ describe("card terms", () => {
 
   it("never says 'sem juros' when the buyer pays all interest", () => {
     expect(cardClaim(buyerPays)).toBe("parcelamento em até 6x");
-    expect(cardOffer(28990, buyerPays)).toBe("até 6x no cartão");
+    expect(cardOffer(28990, buyerPays)).toBe("em até 6x no cartão");
+    expect(cardOfferLine("em até 6x no cartão")).toBe("Parcele em até 6x no cartão");
+    expect(cardOfferLine("3x de R$ 96,63 sem juros")).toBe("ou 3x de R$ 96,63 sem juros");
     expect(cardOffer(1990, buyerPays)).toBeNull();
     expect(cardClaim({ ...buyerPays, maxInstallments: 1 })).toBeNull();
   });
