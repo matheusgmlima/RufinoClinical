@@ -57,7 +57,7 @@ export function Header({ categories, settings, viewer }: Props) {
               <User size={24} weight={viewer ? "fill" : "regular"} aria-hidden="true" />
             </Link>
             <CartButton />
-            <MobileMenu categories={categories} />
+            <MobileMenu categories={categories} signedIn={!!viewer} />
           </div>
         </div>
       </header>

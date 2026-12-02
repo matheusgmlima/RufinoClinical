@@ -140,7 +140,10 @@ export function CartContents({ onNavigate, variant }: Props) {
           </div>
           {quote?.cardOffer ? (
             <p className="text-right text-xs text-ink-muted">
-              ou {formatBRL(quote.subtotalCents)} em {quote.cardOffer}
+              {/* Without a Pix discount the card price is the same total: just the installments. */}
+              {quote.pixTotalCents === quote.subtotalCents
+                ? `ou ${quote.cardOffer}`
+                : `ou ${formatBRL(quote.subtotalCents)} em ${quote.cardOffer}`}
             </p>
           ) : null}
         </dl>

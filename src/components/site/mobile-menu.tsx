@@ -7,7 +7,8 @@ import { useState } from "react";
 
 import type { Category } from "@/lib/catalog/queries";
 
-export function MobileMenu({ categories }: { categories: Category[] }) {
+/** Phone menu: the catalog first, then the account and help links the header has no room for. */
+export function MobileMenu({ categories, signedIn }: { categories: Category[]; signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const links = [{ href: "/produtos", label: "Todos os produtos" }].concat(
     categories.map((c) => ({ href: `/produtos?categoria=${c.slug}`, label: c.name })),
@@ -23,7 +24,7 @@ export function MobileMenu({ categories }: { categories: Category[] }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay fixed inset-0 z-40 bg-ink/35" />
-        <Dialog.Content className="drawer fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col bg-cream px-6 py-5" aria-describedby={undefined}>
+        <Dialog.Content className="drawer fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col overflow-y-auto bg-cream px-6 py-5" aria-describedby={undefined}>
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-lg font-semibold text-ink">Menu</Dialog.Title>
             <Dialog.Close
@@ -44,6 +45,24 @@ export function MobileMenu({ categories }: { categories: Category[] }) {
                   >
                     {link.label}
                     <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-6 grid gap-1 border-t border-line pt-4">
+              {[
+                { href: signedIn ? "/conta" : "/entrar", label: signedIn ? "Minha conta e pedidos" : "Entrar ou criar conta" },
+                { href: "/carrinho", label: "Carrinho" },
+                { href: "/#duvidas", label: "Dúvidas frequentes" },
+                { href: "/trocas-e-devolucoes", label: "Trocas e devoluções" },
+              ].map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-11 items-center text-base text-ink-muted hover:text-wine"
+                  >
+                    {link.label}
                   </Link>
                 </li>
               ))}
