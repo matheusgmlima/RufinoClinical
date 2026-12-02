@@ -35,7 +35,7 @@ export function Header({ categories, settings, viewer }: Props) {
         </aside>
       ) : null}
       <header className="sticky top-0 z-30 border-b border-line/70 bg-cream/90 backdrop-blur-md">
-        <div className="container-page flex h-16 items-center gap-12 lg:h-[4.5rem]">
+        <div className="container-page flex h-16 items-center gap-4 lg:h-[4.5rem] lg:gap-12">
           <Link href="/" aria-label="Rufino Clinical, página inicial" className="shrink-0 rounded-md">
             <Logo priority className="h-8 w-auto lg:h-9" />
           </Link>

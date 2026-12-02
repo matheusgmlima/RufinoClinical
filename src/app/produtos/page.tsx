@@ -60,12 +60,18 @@ export default async function ProductsPage({ searchParams }: PageProps<"/produto
         <div className="mt-12 flex flex-col items-center gap-5 rounded-2xl bg-blush px-6 py-20 text-center">
           <LogoSymbol className="h-14 w-auto text-wine/20" />
           <div className="space-y-1.5">
-            <p className="text-lg font-semibold text-ink">Nenhum produto nesta categoria ainda</p>
-            <p className="text-sm text-ink-muted">Novidades chegam em breve. Veja o que já está disponível.</p>
+            <p className="text-lg font-semibold text-ink">
+              {current ? "Nenhum produto nesta categoria ainda" : "Nenhum produto à venda ainda"}
+            </p>
+            <p className="text-sm text-ink-muted">
+              {current ? "Novidades chegam em breve. Veja o que já está disponível." : "Novidades chegam em breve."}
+            </p>
           </div>
-          <ButtonLink href="/produtos" variant="secondary">
-            Ver todos os produtos
-          </ButtonLink>
+          {current ? (
+            <ButtonLink href="/produtos" variant="secondary">
+              Ver todos os produtos
+            </ButtonLink>
+          ) : null}
         </div>
       )}
     </div>
