@@ -20,6 +20,7 @@ import { cardRejectionMessage, type PaymentDisplay } from "@/lib/payments/gatewa
 import { paymentsEnabled, recheckPendingPayment } from "@/lib/payments/mercadopago";
 import { orderShippingLabel, type ShippingMethod } from "@/lib/shipping/options";
 import type { Enums } from "@/lib/supabase/database.types";
+import { whatsappUrl } from "@/lib/contact";
 import { createClient } from "@/lib/supabase/server";
 import { formatCep } from "@/lib/validation/br";
 
@@ -86,6 +87,8 @@ export default async function OrderPage({ params }: PageProps<"/pedido/[id]">) {
   const open = isPayable(order);
   const deadline = new Date(display?.expiresAt ?? order.expires_at ?? order.created_at);
   const address = order.shipping_address as Address;
+  const pickupWhatsapp =
+    order.shipping_method === "pickup" ? whatsappUrl(`Olá! Quero combinar a retirada do pedido #${order.number}.`) : null;
 
   let panel: React.ReactNode;
   if (!open) {
@@ -211,6 +214,19 @@ export default async function OrderPage({ params }: PageProps<"/pedido/[id]">) {
                 <>
                   <br />
                   {delivery.pickup.hours}
+                </>
+              ) : null}
+              {pickupWhatsapp ? (
+                <>
+                  <br />
+                  <a
+                    href={pickupWhatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-wine hover:underline"
+                  >
+                    Combinar a retirada pelo WhatsApp
+                  </a>
                 </>
               ) : null}
             </p>

@@ -1,5 +1,6 @@
 import { formatDateTime } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
+import { whatsappUrl } from "@/lib/contact";
 import { orderShippingLabel } from "@/lib/shipping/options";
 
 import { button, callout, escapeHtml, layout, paragraph, rows, strong } from "./layout";
@@ -111,14 +112,21 @@ export function orderEmail(kind: OrderEmailKind, order: EmailOrder, siteUrl: str
       }
       if (order.shipping_method === "pickup") {
         const where = order.pickup ? [order.pickup.address, order.pickup.hours].filter(Boolean).join(" · ") : null;
+        const whatsapp = whatsappUrl(`Olá! Quero combinar a retirada do pedido ${n}.`);
         subject = `Pedido ${n} pronto para retirada`;
         title = "Pronto para retirar";
         preheader = `O pedido ${n} já pode ser retirado.`;
         html =
           paragraph(`${escapeHtml(hello)} O pedido ${strong(n)} está pronto para retirada. Leve um documento com foto.`) +
           (where ? callout(escapeHtml(where)) : "") +
-          button("Ver pedido", orderUrl);
-        text = [hello, `O pedido ${n} está pronto para retirada. Leve um documento com foto.`, where ?? "", `Pedido: ${orderUrl}`];
+          (whatsapp ? button("Combinar pelo WhatsApp", whatsapp) : button("Ver pedido", orderUrl));
+        text = [
+          hello,
+          `O pedido ${n} está pronto para retirada. Leve um documento com foto.`,
+          where ?? "",
+          whatsapp ? `Combine pelo WhatsApp: ${whatsapp}` : "",
+          `Pedido: ${orderUrl}`,
+        ];
         break;
       }
       const code = order.shipping_tracking_code ?? "";
