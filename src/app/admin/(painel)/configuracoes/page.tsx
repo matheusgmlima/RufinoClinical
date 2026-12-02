@@ -38,8 +38,11 @@ export default async function AdminSettingsPage() {
             <p className="text-sm text-ink-muted">Não foi possível carregar as configurações.</p>
           )}
         </Panel>
-        <Panel title="Frete por região">
-          <p className="mb-5 text-sm text-ink-muted">Preço fixo e prazo de entrega mostrados no checkout, por região do CEP.</p>
+        <Panel title="Frete reserva por região">
+          <p className="mb-5 text-sm text-ink-muted">
+            O checkout usa o preço real dos Correios. Estes valores só valem quando a cotação falha, então deixe-os um
+            pouco acima do PAC.
+          </p>
           <ShippingForm rates={rates ?? []} />
         </Panel>
         <Panel title="Entrega local e retirada">
