@@ -27,6 +27,7 @@ export function CategoriesBento({ categories, covers }: Props) {
           const surface = bento ? cells[i] : "bg-blush text-ink min-h-56";
           const dark = surface.includes("bg-wine");
           const tinted = surface.includes("bg-nude");
+          const wide = bento && i === 1;
           const cover = covers[category.slug];
           return (
             <Link
@@ -35,19 +36,24 @@ export function CategoriesBento({ categories, covers }: Props) {
               className={`group relative flex flex-col justify-end overflow-hidden rounded-2xl p-6 lg:p-7 transition hover:-translate-y-0.5 ${surface}`}
             >
               {cover ? (
-                // A product of the category, faded behind the text so the card is not empty.
-                <Image
-                  src={cover.url}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 33vw, 100vw"
-                  className={`object-cover transition duration-500 group-hover:scale-105 ${dark ? "opacity-25 mix-blend-luminosity" : "opacity-20"}`}
-                />
+                // A product of the category, faded behind the text so the card is not empty. In the wide
+                // card it takes only the right half, so the photo keeps its proportions.
+                <div
+                  className={`absolute inset-y-0 right-0 ${wide ? "w-1/2 [mask-image:linear-gradient(to_right,transparent,black_25%,black_50%,transparent_75%)] lg:w-2/5" : "left-0"}`}
+                >
+                  <Image
+                    src={cover.url}
+                    alt=""
+                    fill
+                    sizes={wide ? "(min-width: 1024px) 27vw, 50vw" : "(min-width: 1024px) 33vw, 100vw"}
+                    className={`object-cover transition duration-500 group-hover:scale-105 ${dark ? "opacity-25 mix-blend-luminosity" : "opacity-20"}`}
+                  />
+                </div>
               ) : null}
               {i === 0 && bento ? (
                 <LogoSymbol className="absolute -right-10 -top-8 h-[85%] w-auto text-cream/[0.08]" />
               ) : null}
-              {i === 1 && bento ? (
+              {wide && !cover ? (
                 <div className="absolute -right-16 top-8 h-12 w-2/3 -rotate-12 rounded-full bg-nude/70" />
               ) : null}
               <div className="relative">
