@@ -17,22 +17,24 @@ export default async function Home() {
     getProducts(),
   ]);
   const spotlight = featured.find((p) => p.inStock) ?? null;
-  // Real product photos, faded, fill the brand panels; the first photographed product of each category.
-  const backdrop = spotlight?.image ?? products.find((p) => p.image)?.image ?? null;
+  // Real product photos fill the brand panels, featured products first: one per category.
+  const photographed = [...featured, ...products].filter((p) => p.image);
   const covers: Record<string, ProductImage> = {};
-  for (const product of products) {
-    if (product.image && product.category && !covers[product.category.slug]) covers[product.category.slug] = product.image;
+  for (const product of photographed) {
+    if (product.category && !covers[product.category.slug]) covers[product.category.slug] = product.image!;
   }
+  // Hero: the first three featured photos (admin order); the first one is the tall tile.
+  const mosaic = featured.flatMap((p) => (p.image ? [p.image] : [])).slice(0, 3);
 
   return (
     <>
-      <Hero spotlight={spotlight} backdrop={backdrop} settings={settings} />
+      <Hero spotlight={spotlight} mosaic={mosaic} settings={settings} />
       <Benefits settings={settings} />
 
       {featured.length > 0 ? (
         <section className="container-page py-14 lg:py-28">
           <div className="flex items-end justify-between gap-6">
-            <h2 className="text-3xl font-semibold tracking-tight text-ink md:text-4xl">Mais procurados</h2>
+            <h2 className="text-3xl font-semibold tracking-tight text-ink md:text-4xl">Destaques</h2>
             <Link href="/produtos" className="group inline-flex items-center gap-2 text-sm font-semibold text-wine">
               Ver todos
               <ArrowRight size={16} weight="bold" className="transition group-hover:translate-x-1" aria-hidden="true" />
