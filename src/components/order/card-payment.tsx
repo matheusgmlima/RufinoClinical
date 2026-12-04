@@ -1,5 +1,6 @@
 "use client";
 
+import { LockSimple } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useState } from "react";
@@ -118,6 +119,13 @@ export function CardPayment({ orderId, lastDecline, amountCents, email, document
         </p>
       ) : null}
       <div id="card-payment" className="min-h-80" />
+      <p className="flex items-start gap-2 rounded-2xl bg-blush px-4 py-3 text-sm text-ink-muted">
+        <LockSimple size={18} className="mt-0.5 shrink-0 text-wine" aria-hidden="true" />
+        <span>
+          Os dados do cartão são digitados no ambiente seguro do <strong className="text-ink">Mercado Pago</strong>,
+          que cuida da segurança do pagamento. A Rufino Clinical não vê nem guarda o número do seu cartão.
+        </span>
+      </p>
     </div>
   );
 }
