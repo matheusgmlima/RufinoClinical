@@ -15,8 +15,8 @@ export function Hero({ featured, settings }: { featured: ProductSummary[]; setti
           className="rise-in mt-5 max-w-md text-base leading-relaxed sm:text-lg text-ink-muted text-pretty"
           style={{ "--i": 1 } as React.CSSProperties}
         >
-          Tapes, compressão e pós-operatório selecionados pela fisioterapeuta dermatofuncional Millane Wanessa, que
-          atende em Recife.
+          Tapes, compressão e pós-operatório escolhidos por fisioterapeuta e testados na prática clínica, para você ter
+          o desempenho que a sua recuperação precisa.
           {settings.pixDiscountPercent > 0 ? ` ${settings.pixDiscountPercent}% off no Pix.` : null}
         </p>
         <div className="rise-in mt-7 flex flex-wrap gap-3 sm:mt-9" style={{ "--i": 2 } as React.CSSProperties}>
