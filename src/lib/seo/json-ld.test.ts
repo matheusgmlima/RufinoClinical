@@ -20,6 +20,7 @@ const product = {
   indications: null,
   anvisaRegistration: null,
   brand: "Rigel",
+  modelCode: "165A",
   seoTitle: null,
   seoDescription: null,
   images: [{ url: "https://img/1.jpg", alt: "", variantId: null }],
@@ -37,6 +38,7 @@ describe("productJsonLd", () => {
       "G:329.90:OutOfStock",
     ]);
     expect(data.brand).toEqual({ "@type": "Brand", name: "Rigel" });
+    expect(data.mpn).toBe("165A");
     expect(data.url).toBe("https://loja.example/produtos/cinta-121");
   });
 

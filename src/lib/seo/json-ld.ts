@@ -19,6 +19,7 @@ export function productJsonLd(product: ProductDetail, site: string) {
     image: product.images.map((image) => image.url),
     url,
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+    ...(product.modelCode ? { mpn: product.modelCode } : {}),
     category: product.category?.name,
     offers: product.variants.map((variant) => ({
       "@type": "Offer",

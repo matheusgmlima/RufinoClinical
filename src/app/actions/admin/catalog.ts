@@ -81,6 +81,12 @@ const productBase = z.object({
   slug: slug(120),
   category_id: z.union([uuid, z.literal("")]).transform((value) => value || null),
   brand: optional(80),
+  model_code: z
+    .string()
+    .trim()
+    .max(20, "Use no máximo 20 caracteres.")
+    .regex(/^([A-Za-z0-9][A-Za-z0-9./ -]*)?$/, "Use só letras, números, ponto, barra e hífen.")
+    .transform((value) => value.toUpperCase() || null),
   short_description: optional(300),
 });
 
@@ -103,6 +109,7 @@ function productInput(formData: FormData) {
     slug: text(formData, "slug").trim() || slugify(name),
     category_id: text(formData, "category_id"),
     brand: text(formData, "brand"),
+    model_code: text(formData, "model_code"),
     short_description: text(formData, "short_description"),
     description: text(formData, "description"),
     usage_instructions: text(formData, "usage_instructions"),

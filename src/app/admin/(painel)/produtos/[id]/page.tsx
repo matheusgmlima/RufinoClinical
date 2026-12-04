@@ -18,7 +18,7 @@ import { formatOrderNumber } from "@/lib/orders/number";
 
 export const metadata: Metadata = { title: "Produto" };
 
-const PRODUCT_FIELDS = `id, category_id, slug, name, brand, short_description, description, usage_instructions,
+const PRODUCT_FIELDS = `id, category_id, slug, name, brand, model_code, short_description, description, usage_instructions,
   indications, anvisa_registration, is_active, is_featured, position, seo_title, seo_description, updated_at,
   variants:product_variants(id, sku, name, price_cents, compare_at_price_cents, stock_quantity, weight_grams,
     length_cm, width_cm, height_cm, position, is_active),

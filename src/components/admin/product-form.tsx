@@ -45,6 +45,15 @@ export function ProductForm({ product, categories }: { product?: Product; catego
           <Field id="brand" label="Marca" error={errors.brand} optional>
             <Input id="brand" defaultValue={product?.brand ?? ""} maxLength={80} error={errors.brand} />
           </Field>
+          <Field
+            id="model_code"
+            label="Código do fabricante"
+            error={errors.model_code}
+            hint="Ex.: 165A. Aparece como etiqueta na página do produto."
+            optional
+          >
+            <Input id="model_code" defaultValue={product?.model_code ?? ""} maxLength={20} hint error={errors.model_code} />
+          </Field>
         </div>
       </Section>
 

@@ -77,6 +77,7 @@ const FIELD: Record<string, string> = {
   max_days: "Prazo máximo",
   shipping_tracking_code: "Rastreio",
   description: "Descrição",
+  model_code: "Código do fabricante",
   short_description: "Resumo",
   category_id: "Categoria",
   variant_id: "Variante",

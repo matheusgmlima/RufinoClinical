@@ -95,6 +95,16 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
 
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-24">
+                {product.brand || product.modelCode ? (
+                  <p className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
+                    {product.brand ? <span>{product.brand}</span> : null}
+                    {product.modelCode ? (
+                      <span className="rounded-full border border-line bg-blush px-2.5 py-0.5 tabular-nums text-ink">
+                        Cód. {product.modelCode}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
                 <h1 className="text-3xl font-semibold leading-tight tracking-tight text-ink text-balance md:text-4xl">
                   {product.name}
                 </h1>

@@ -49,6 +49,8 @@ export type ProductDetail = ProductSummary & {
   indications: string | null;
   anvisaRegistration: string | null;
   brand: string | null;
+  /** Maker's code ("165A"), shown as a tag. */
+  modelCode: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
   images: ProductImage[];
@@ -150,7 +152,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
   const { data, error } = await supabase
     .from("products")
     .select(
-      `${SUMMARY_FIELDS}, brand, description, usage_instructions, indications, anvisa_registration, seo_title, seo_description`,
+      `${SUMMARY_FIELDS}, brand, model_code, description, usage_instructions, indications, anvisa_registration, seo_title, seo_description`,
     )
     .eq("slug", slug)
     .eq("is_active", true)
@@ -166,6 +168,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
     indications: data.indications,
     anvisaRegistration: data.anvisa_registration,
     brand: data.brand,
+    modelCode: data.model_code,
     seoTitle: data.seo_title,
     seoDescription: data.seo_description,
     images: toImages(data.images as ImageRow[], productImageUrl),

@@ -571,6 +571,7 @@ export type Database = {
           indications: string | null
           is_active: boolean
           is_featured: boolean
+          model_code: string | null
           name: string
           position: number
           seo_description: string | null
@@ -590,6 +591,7 @@ export type Database = {
           indications?: string | null
           is_active?: boolean
           is_featured?: boolean
+          model_code?: string | null
           name: string
           position?: number
           seo_description?: string | null
@@ -609,6 +611,7 @@ export type Database = {
           indications?: string | null
           is_active?: boolean
           is_featured?: boolean
+          model_code?: string | null
           name?: string
           position?: number
           seo_description?: string | null
