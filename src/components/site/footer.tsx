@@ -13,7 +13,8 @@ export function Footer({ categories }: { categories: Category[] }) {
         <div className="col-span-2 space-y-4 md:col-span-4">
           <Logo className="h-9 w-auto" />
           <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
-            Materiais para fisioterapia dermatofuncional, escolhidos por quem usa na prática clínica.
+            Materiais de fisioterapia dermatofuncional testados e indicados por quem usa na prática clínica todos os
+            dias.
           </p>
         </div>
 
