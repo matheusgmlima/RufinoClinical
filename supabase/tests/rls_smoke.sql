@@ -91,6 +91,7 @@ select pg_temp.try('anon: admin status', 'blocked', 'select public.admin_status(
 select pg_temp.try('anon: delete account', 'blocked', 'select public.delete_my_account()');
 select pg_temp.try('anon: read stock alerts', 'blocked', 'select * from public.stock_alerts');
 select pg_temp.try('anon: sign up for stock alert directly', 'blocked', $q$select public.request_stock_alert('00000000-0000-0000-0000-00000000b001', 'a@b.co')$q$);
+select pg_temp.try('anon: list admin contacts', 'blocked', 'select * from public.admin_alert_contacts()');
 select pg_temp.try('anon: take stock alerts', 'blocked', 'select * from public.take_stock_alerts()');
 reset role;
 

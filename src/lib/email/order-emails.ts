@@ -169,23 +169,40 @@ export function orderEmail(kind: OrderEmailKind, order: EmailOrder, siteUrl: str
 }
 
 /**
- * Heads-up for the store team when an order is paid: who bought, what, how it ships, and a link
- * straight to the order in the panel. Goes to the store inbox, never to the customer.
+ * Heads-up for the store team about a new order (placed, waiting for Pix or boleto) or a sale
+ * (payment confirmed): who bought, what, how it ships, and a link straight to the order in the
+ * panel. Goes to the admins and the store inbox, never to the customer.
  */
-export function storeSaleEmail(order: EmailOrder & { shipping_service?: string | null }, siteUrl: string): RenderedEmail {
+export function storeOrderEmail(
+  kind: "received" | "paid",
+  order: EmailOrder & { shipping_service?: string | null },
+  siteUrl: string,
+): RenderedEmail {
   const n = formatOrderNumber(order.number);
   const items = summary(order);
   const shipping = orderShippingLabel(order.shipping_method, order.shipping_service ?? null);
   const panelUrl = `${siteUrl}/admin/pedidos/${order.id}`;
-  const subject = `Nova venda: pedido ${n} (${formatBRL(order.total_cents)})`;
+  const paid = kind === "paid";
+  const how = order.payment_method === "boleto" ? "boleto" : "Pix";
+  const subject = paid
+    ? `Nova venda: pedido ${n} (${formatBRL(order.total_cents)})`
+    : `Novo pedido ${n}: aguardando ${how} (${formatBRL(order.total_cents)})`;
+  const lead = paid
+    ? `Pagamento confirmado no pedido ${n} de ${order.customer_name}.`
+    : `${order.customer_name} fez o pedido ${n} e ainda não pagou o ${how}. Se o pagamento não chegar, a reserva é liberada sozinha.`;
   const html =
-    paragraph(`Pagamento confirmado no pedido ${strong(n)} de ${strong(order.customer_name)}.`) +
+    paragraph(escapeHtml(lead).replace(escapeHtml(n), strong(n))) +
     callout(`Entrega: ${strong(shipping)}`) +
     items.html +
     button("Abrir no painel", panelUrl);
   return {
     subject,
-    html: layout({ title: "Nova venda", preheader: `${order.customer_name} · ${formatBRL(order.total_cents)} · ${shipping}`, content: html, siteUrl }),
-    text: [`Pagamento confirmado no pedido ${n} de ${order.customer_name}.`, `Entrega: ${shipping}`, items.text, `Painel: ${panelUrl}`, "", "Rufino Clinical"].join("\n\n"),
+    html: layout({
+      title: paid ? "Nova venda" : "Novo pedido",
+      preheader: `${order.customer_name} · ${formatBRL(order.total_cents)} · ${shipping}`,
+      content: html,
+      siteUrl,
+    }),
+    text: [lead, `Entrega: ${shipping}`, items.text, `Painel: ${panelUrl}`, "", "Rufino Clinical"].join("\n\n"),
   };
 }

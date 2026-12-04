@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { escapeHtml } from "./layout";
-import { orderEmail, storeSaleEmail, type EmailOrder } from "./order-emails";
+import { orderEmail, storeOrderEmail, type EmailOrder } from "./order-emails";
 
 const order: EmailOrder = {
   id: "0b6f0c1e-0000-4000-8000-000000000001",
@@ -83,11 +83,18 @@ describe("orderEmail", () => {
   });
 
   it("tells the store about a sale with a link to the panel", () => {
-    const { subject, html, text } = storeSaleEmail({ ...order, shipping_service: "Correios PAC" }, SITE);
+    const { subject, html, text } = storeOrderEmail("paid", { ...order, shipping_service: "Correios PAC" }, SITE);
     expect(subject).toBe("Nova venda: pedido #1042 (R$\u00a0105,23)");
     expect(html).toContain(`${SITE}/admin/pedidos/${order.id}`);
     expect(html).not.toContain("<script>");
     expect(text).toContain("Entrega: Correios PAC");
+  });
+
+  it("tells the store about an order still waiting for Pix", () => {
+    const { subject, text } = storeOrderEmail("received", { ...order, payment_method: "pix" }, SITE);
+    expect(subject).toBe("Novo pedido #1042: aguardando Pix (R$\u00a0105,23)");
+    expect(text).toContain("ainda não pagou o Pix");
+    expect(text).toContain(`${SITE}/admin/pedidos/${order.id}`);
   });
 
   it("greets without a name when there is none", () => {

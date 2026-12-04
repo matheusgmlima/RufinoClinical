@@ -894,6 +894,10 @@ export type Database = {
         Args: { p_delta: number; p_reason?: string; p_variant_id: string }
         Returns: number
       }
+      admin_alert_contacts: {
+        Args: never
+        Returns: { email: string; phone: string | null }[]
+      }
       admin_status: { Args: never; Returns: string }
       cancel_order: { Args: { p_order_id: string }; Returns: boolean }
       consume_rate_limit: {

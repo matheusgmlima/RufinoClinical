@@ -6,7 +6,7 @@ import { serverEnv } from "@/lib/env/server";
 import { COMPANY } from "@/lib/legal/company";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import { orderEmail, storeSaleEmail, type EmailOrder, type OrderEmailKind } from "./order-emails";
+import { orderEmail, storeOrderEmail, type EmailOrder, type OrderEmailKind } from "./order-emails";
 import { emailEnabled, sendEmail } from "./send";
 
 const EMAIL_FIELDS = `id, number, customer_name, customer_email, payment_method, subtotal_cents, discount_cents,
@@ -33,11 +33,18 @@ export function notifyOrder(kind: OrderEmailKind, orderId: string) {
       }
       const siteUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
       const email = orderEmail(kind, { ...order, pickup } as EmailOrder, siteUrl);
-      // A paid order is a sale: the store inbox hears about it too. One failing send never stops the other.
-      const storeInbox = serverEnv.EMAIL_REPLY_TO || COMPANY.email;
       const sends = [sendEmail(order.customer_email, email, `order-${kind}/${orderId}`)];
-      if (kind === "paid" && storeInbox) {
-        sends.push(sendEmail(storeInbox, storeSaleEmail(order as EmailOrder, siteUrl), `store-paid/${orderId}`));
+      // New orders and sales reach every admin and the store inbox, so no customer is left waiting.
+      // One failing send never stops the others.
+      if (kind === "received" || kind === "paid") {
+        const { data: admins } = await db.rpc("admin_alert_contacts");
+        const inboxes = new Set(
+          [serverEnv.EMAIL_REPLY_TO, COMPANY.email, ...(admins ?? []).map((admin) => admin.email)]
+            .filter((address): address is string => Boolean(address?.trim()))
+            .map((address) => address.trim().toLowerCase()),
+        );
+        const alert = storeOrderEmail(kind, order as EmailOrder, siteUrl);
+        for (const inbox of inboxes) sends.push(sendEmail(inbox, alert, `store-${kind}/${orderId}/${inbox}`));
       }
       for (const result of await Promise.allSettled(sends)) {
         if (result.status === "rejected") console.error("order e-mail failed", { kind, orderId, err: result.reason });
