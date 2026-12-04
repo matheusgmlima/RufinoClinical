@@ -7,9 +7,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { UFS } from "@/lib/validation/br";
 
-// BrasilAPI (v2) gives the city, the state and, for most CEPs, coordinates. They are often the
-// center of the city or neighborhood, so the distance to the stock tells whether a courier reaches
-// the address, not the exact route.
+// BrasilAPI (v2) gives the city, the state and, for most CEPs, coordinates; ViaCEP is the fallback.
+// The coordinates are often the center of the city or neighborhood, so the distance to the stock
+// tells whether a courier reaches the address, not the exact route.
 const coordinate = (min: number, max: number) =>
   z
     .string()
@@ -27,7 +27,27 @@ const pointSchema = z.object({ latitude: coordinate(-34, 6), longitude: coordina
 
 type Place = { city: string; state: string; latitude: number | null; longitude: number | null };
 
+// Fallback when BrasilAPI is down (it depends on the same upstreams and fails as a whole): ViaCEP
+// gives city and state, no coordinates; cachePlace then borrows a point from the same city.
+const viaCepSchema = z.object({ localidade: z.string().trim().min(1).max(80), uf: z.enum(UFS) });
+
+async function fetchPlaceViaCep(cep: string): Promise<Place | null> {
+  try {
+    const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const parsed = viaCepSchema.safeParse(await res.json());
+    if (!parsed.success) return null;
+    return { city: parsed.data.localidade, state: parsed.data.uf, latitude: null, longitude: null };
+  } catch {
+    return null;
+  }
+}
+
 async function fetchPlace(cep: string): Promise<Place | null> {
+  return (await fetchPlaceBrasilApi(cep)) ?? (await fetchPlaceViaCep(cep));
+}
+
+async function fetchPlaceBrasilApi(cep: string): Promise<Place | null> {
   try {
     const res = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) return null;

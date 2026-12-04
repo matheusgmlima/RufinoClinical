@@ -104,7 +104,7 @@ export default function PrivacyPage() {
             <strong>Correios ou transportadora:</strong> nome, endereço e telefone para a entrega.
           </li>
           <li>
-            <strong>ViaCEP:</strong> consulta do endereço pelo CEP (só o CEP é enviado).
+            <strong>ViaCEP e BrasilAPI:</strong> consulta do endereço pelo CEP (só o CEP é enviado).
           </li>
           <li>
             <strong>Autoridades públicas:</strong> quando a lei ou uma ordem judicial exigir.
