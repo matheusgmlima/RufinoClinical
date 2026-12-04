@@ -15,7 +15,7 @@ export function ProductImage({ image, sizes, priority, className }: Props) {
   return (
     <div className={`relative overflow-hidden rounded-2xl bg-blush ${className ?? ""}`}>
       {image ? (
-        <Image src={image.url} alt={image.alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image src={image.url} alt={image.alt} fill sizes={sizes} priority={priority} quality={90} className="object-cover" />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center">
           <LogoSymbol className="h-2/5 w-auto text-wine/10" />

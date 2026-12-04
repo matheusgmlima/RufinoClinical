@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // 90 for product photos (sharper; many supplier photos are small), the default 75 elsewhere.
+    qualities: [75, 90],
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/product-images/**" }]
       : [],
