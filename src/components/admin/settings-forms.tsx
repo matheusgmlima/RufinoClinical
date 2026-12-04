@@ -156,6 +156,9 @@ type Delivery = {
   local_delivery_enabled: boolean;
   local_delivery_radius_km: number;
   local_delivery_price_cents: number;
+  local_car_price_cents: number;
+  local_moto_max_grams: number;
+  local_moto_max_liters: number;
   local_delivery_cutoff: string;
   pickup_enabled: boolean;
   pickup_address: string | null;
@@ -189,7 +192,7 @@ export function DeliveryForm({ delivery }: { delivery: Delivery }) {
         <legend className="sr-only">Entrega no mesmo dia</legend>
         <Checkbox
           id="local_delivery_enabled"
-          label="Entrega no mesmo dia por motoboy"
+          label="Entrega no mesmo dia (motoboy ou carro)"
           hint="Aparece no checkout para CEPs dentro do raio. A distância é em linha reta e, para muitos CEPs, conta a partir do centro do bairro ou da cidade."
           defaultChecked={delivery.local_delivery_enabled}
         />
@@ -202,12 +205,20 @@ export function DeliveryForm({ delivery }: { delivery: Delivery }) {
               error={errors.local_delivery_radius_km}
             />
           </Field>
-          <Field id="local_delivery_price" label="Preço (R$)" error={errors.local_delivery_price}>
+          <Field id="local_delivery_price" label="Preço motoboy (R$)" error={errors.local_delivery_price}>
             <Input
               id="local_delivery_price"
               inputMode="decimal"
               defaultValue={centsToField(delivery.local_delivery_price_cents)}
               error={errors.local_delivery_price}
+            />
+          </Field>
+          <Field id="local_car_price" label="Preço carro (R$)" error={errors.local_car_price}>
+            <Input
+              id="local_car_price"
+              inputMode="decimal"
+              defaultValue={centsToField(delivery.local_car_price_cents)}
+              error={errors.local_car_price}
             />
           </Field>
           <Field
@@ -224,6 +235,29 @@ export function DeliveryForm({ delivery }: { delivery: Delivery }) {
               error={errors.local_delivery_cutoff}
             />
           </Field>
+        </div>
+        <div className="grid gap-2">
+          <p className="text-sm text-ink-muted">
+            Vai de carro quando o pedido passa de um destes limites (pesos e medidas das embalagens cadastradas).
+          </p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <Field id="local_moto_max_kg" label="Moto: até (kg)" error={errors.local_moto_max_kg}>
+              <Input
+                id="local_moto_max_kg"
+                inputMode="decimal"
+                defaultValue={String(delivery.local_moto_max_grams / 1000).replace(".", ",")}
+                error={errors.local_moto_max_kg}
+              />
+            </Field>
+            <Field id="local_moto_max_liters" label="Moto: até (litros)" error={errors.local_moto_max_liters}>
+              <Input
+                id="local_moto_max_liters"
+                inputMode="decimal"
+                defaultValue={String(delivery.local_moto_max_liters).replace(".", ",")}
+                error={errors.local_moto_max_liters}
+              />
+            </Field>
+          </div>
         </div>
       </fieldset>
 

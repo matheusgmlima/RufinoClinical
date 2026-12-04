@@ -794,9 +794,12 @@ export type Database = {
           free_shipping_threshold_cents: number | null
           id: boolean
           interest_free_installments: number
+          local_car_price_cents: number
           local_delivery_cutoff: string
           local_delivery_enabled: boolean
           local_delivery_price_cents: number
+          local_moto_max_grams: number
+          local_moto_max_liters: number
           local_delivery_radius_km: number
           max_installments: number
           min_installment_cents: number
@@ -811,9 +814,12 @@ export type Database = {
           free_shipping_threshold_cents?: number | null
           id?: boolean
           interest_free_installments?: number
+          local_car_price_cents?: number
           local_delivery_cutoff?: string
           local_delivery_enabled?: boolean
           local_delivery_price_cents?: number
+          local_moto_max_grams?: number
+          local_moto_max_liters?: number
           local_delivery_radius_km?: number
           max_installments?: number
           min_installment_cents?: number
@@ -828,9 +834,12 @@ export type Database = {
           free_shipping_threshold_cents?: number | null
           id?: boolean
           interest_free_installments?: number
+          local_car_price_cents?: number
           local_delivery_cutoff?: string
           local_delivery_enabled?: boolean
           local_delivery_price_cents?: number
+          local_moto_max_grams?: number
+          local_moto_max_liters?: number
           local_delivery_radius_km?: number
           max_installments?: number
           min_installment_cents?: number

@@ -11,7 +11,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/orders/status";
-import { SHIPPING_METHOD_SHORT } from "@/lib/shipping/options";
+import { orderShippingShort } from "@/lib/shipping/options";
 import type { Enums } from "@/lib/supabase/database.types";
 import { formatOrderNumber } from "@/lib/orders/number";
 
@@ -47,7 +47,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
   let query = supabase
     .from("orders")
-    .select("id, number, status, customer_name, customer_email, total_cents, payment_method, shipping_method, created_at", {
+    .select("id, number, status, customer_name, customer_email, total_cents, payment_method, shipping_method, shipping_service, created_at", {
       count: "exact",
     })
     .order("created_at", { ascending: false })
@@ -116,7 +116,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                   </span>
                   {order.shipping_method !== "standard" ? (
                     <span className="mt-1 inline-flex rounded-full bg-mist px-2 py-0.5 text-xs font-semibold text-mist-ink">
-                      {SHIPPING_METHOD_SHORT[order.shipping_method]}
+                      {orderShippingShort(order.shipping_method, order.shipping_service)}
                     </span>
                   ) : null}
                 </span>

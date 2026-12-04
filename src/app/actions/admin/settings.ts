@@ -136,6 +136,16 @@ const optionalText = (max: number, message: string) =>
     .max(max, message)
     .transform((value) => value || null);
 
+const localPrice = z.string().transform((value, ctx) => {
+    // Zero is valid: free local delivery.
+    const parsed = value.trim() === "0" || value.trim() === "0,00" ? 0 : parseBRL(value);
+    if (parsed === null || parsed > 100000) {
+      ctx.issues.push({ code: "custom", message: "Valor inválido. Exemplo: 15,00.", input: value });
+      return z.NEVER;
+    }
+    return parsed;
+  });
+
 const deliverySchema = z.object({
   origin_zip: z
     .string()
@@ -149,15 +159,20 @@ const deliverySchema = z.object({
     .transform((value) => Number(value.replace(",", ".")))
     .refine((value) => Number.isFinite(value) && value >= 1 && value <= 60, "Use de 1 a 60 km.")
     .transform((value) => Math.round(value * 10) / 10),
-  local_delivery_price_cents: z.string().transform((value, ctx) => {
-    // Zero is valid: free local delivery.
-    const parsed = value.trim() === "0" || value.trim() === "0,00" ? 0 : parseBRL(value);
-    if (parsed === null || parsed > 100000) {
-      ctx.issues.push({ code: "custom", message: "Valor inválido. Exemplo: 15,00.", input: value });
-      return z.NEVER;
-    }
-    return parsed;
-  }),
+  local_delivery_price_cents: localPrice,
+  local_car_price_cents: localPrice,
+  local_moto_max_grams: z
+    .string()
+    .trim()
+    .transform((value) => Number(value.replace(",", ".")))
+    .refine((value) => Number.isFinite(value) && value >= 0.1 && value <= 50, "Use de 0,1 a 50 kg.")
+    .transform((value) => Math.round(value * 1000)),
+  local_moto_max_liters: z
+    .string()
+    .trim()
+    .transform((value) => Number(value.replace(",", ".")))
+    .refine((value) => Number.isFinite(value) && value >= 1 && value <= 200, "Use de 1 a 200 litros.")
+    .transform((value) => Math.round(value * 10) / 10),
   local_delivery_cutoff: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Horário inválido. Exemplo: 16:00."),
   pickup_enabled: z.boolean(),
   pickup_address: optionalText(300, "Máximo de 300 caracteres."),
@@ -174,6 +189,9 @@ export async function saveDelivery(_prev: FormState, formData: FormData): Promis
     local_delivery_enabled: formData.get("local_delivery_enabled") === "on",
     local_delivery_radius_km: text("local_delivery_radius_km"),
     local_delivery_price_cents: text("local_delivery_price"),
+    local_car_price_cents: text("local_car_price"),
+    local_moto_max_grams: text("local_moto_max_kg"),
+    local_moto_max_liters: text("local_moto_max_liters"),
     local_delivery_cutoff: text("local_delivery_cutoff"),
     pickup_enabled: formData.get("pickup_enabled") === "on",
     pickup_address: text("pickup_address"),
@@ -182,6 +200,8 @@ export async function saveDelivery(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) {
     const errors = fieldErrors(parsed.error);
     errors.local_delivery_price ??= errors.local_delivery_price_cents;
+    errors.local_car_price ??= errors.local_car_price_cents;
+    errors.local_moto_max_kg ??= errors.local_moto_max_grams;
     return { status: "error", fieldErrors: errors };
   }
 

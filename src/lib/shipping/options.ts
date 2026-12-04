@@ -16,6 +16,8 @@ export const shippingOptionSchema = z.object({
   price_cents: int,
   min_days: int.optional(),
   max_days: int.optional(),
+  // Same-day delivery: motorcycle for small orders, car for large ones (by the cart's size).
+  vehicle: z.enum(["moto", "car"]).optional(),
   cutoff: z
     .string()
     .regex(/^\d{2}:\d{2}$/)
@@ -25,7 +27,7 @@ export type ShippingOption = z.infer<typeof shippingOptionSchema>;
 
 export const SHIPPING_METHOD_LABEL: Record<ShippingMethod, string> = {
   standard: "Entrega pelos Correios ou transportadora",
-  local: "Entrega no mesmo dia (motoboy)",
+  local: "Entrega no mesmo dia",
   pickup: "Retirar na loja",
 };
 
@@ -46,17 +48,22 @@ export function shippingKey(option: Pick<ShippingOption, "method" | "service_id"
   return option.method === "standard" ? `standard-${option.service_id ?? "flat"}` : option.method;
 }
 
-/** How an order travels, as saved on it (the carrier service for standard shipments). */
+/** How an order travels, as saved on it (the carrier service, or the vehicle of a same-day delivery). */
 export function orderShippingLabel(method: ShippingMethod, service: string | null): string {
+  if (method === "local") return service?.includes("carro") ? "Entrega no mesmo dia (carro)" : "Entrega no mesmo dia (motoboy)";
   return method === "standard" && service && service !== "Entrega padrão" ? service : SHIPPING_METHOD_LABEL[method];
 }
 
-/** Short tag for order lists. */
-export const SHIPPING_METHOD_SHORT: Record<ShippingMethod, string> = {
+const SHIPPING_METHOD_SHORT: Record<ShippingMethod, string> = {
   standard: "Correios/transportadora",
   local: "Motoboy",
   pickup: "Retirada",
 };
+
+/** Short tag for order lists. */
+export function orderShippingShort(method: ShippingMethod, service: string | null): string {
+  return method === "local" && service?.includes("carro") ? "Carro" : SHIPPING_METHOD_SHORT[method];
+}
 
 /** Business days the store takes to post a carrier order. */
 export const HANDLING_DAYS = 2;

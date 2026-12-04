@@ -44,7 +44,7 @@ function statusNote(status: Enums<"order_status">, method: ShippingMethod): stri
     if (status === "shipped") return "Seu pedido está pronto para retirada.";
     if (status === "delivered") return "Pedido retirado. Agradecemos a compra!";
   }
-  if (method === "local" && status === "shipped") return "Seu pedido saiu para entrega com o motoboy.";
+  if (method === "local" && status === "shipped") return "Seu pedido saiu para entrega e chega ainda hoje.";
   return STATUS_NOTE[status];
 }
 

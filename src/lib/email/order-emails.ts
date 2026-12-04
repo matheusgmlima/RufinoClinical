@@ -88,7 +88,7 @@ export function orderEmail(kind: OrderEmailKind, order: EmailOrder, siteUrl: str
         order.shipping_method === "pickup"
           ? "Avisamos quando estiver pronto para retirar."
           : order.shipping_method === "local"
-            ? "Avisamos quando sair com o motoboy."
+            ? "Avisamos quando sair para entrega."
             : "Avisamos quando saírem para entrega.";
       subject = `Pagamento aprovado: pedido ${n}`;
       title = "Pagamento aprovado";
@@ -104,11 +104,11 @@ export function orderEmail(kind: OrderEmailKind, order: EmailOrder, siteUrl: str
       if (order.shipping_method === "local") {
         subject = `Pedido ${n} saiu para entrega`;
         title = "Seu pedido saiu para entrega";
-        preheader = `O pedido ${n} está com o motoboy.`;
+        preheader = `O pedido ${n} chega ainda hoje.`;
         html =
-          paragraph(`${escapeHtml(hello)} O pedido ${strong(n)} saiu com o motoboy e chega ainda hoje no endereço de entrega.`) +
+          paragraph(`${escapeHtml(hello)} O pedido ${strong(n)} saiu para entrega e chega ainda hoje no endereço de entrega.`) +
           button("Ver pedido", orderUrl);
-        text = [hello, `O pedido ${n} saiu com o motoboy e chega ainda hoje no endereço de entrega.`, `Pedido: ${orderUrl}`];
+        text = [hello, `O pedido ${n} saiu para entrega e chega ainda hoje no endereço de entrega.`, `Pedido: ${orderUrl}`];
         break;
       }
       if (order.shipping_method === "pickup") {

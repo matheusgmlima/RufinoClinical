@@ -272,12 +272,30 @@ select pg_temp.val('quote: someone else''s address', 'address_not_found', $q$sel
 select pg_temp.try('quote: duplicated variant', 'blocked', $q$select public.quote_order(pg_temp.cart(1) || pg_temp.cart(1), null, 'pix')$q$);
 select pg_temp.try('quote: zero quantity', 'blocked', $q$select public.quote_order(pg_temp.cart(0), null, 'pix')$q$);
 select pg_temp.try('customer: call private.price_order', 'blocked', $q$select private.price_order(auth.uid(), pg_temp.cart(1), null, 'pix', null, 'standard', null)$q$);
-select pg_temp.try('customer: call private.shipping_options', 'blocked', $q$select private.shipping_options('01001000', 'SP', 0, null)$q$);
+select pg_temp.try('customer: call private.shipping_options', 'blocked', $q$select private.shipping_options('01001000', 'SP', 0, null, null)$q$);
 select pg_temp.val('quote: options near the stock', 'standard,local,pickup', $q$select string_agg(o ->> 'method', ',') from jsonb_array_elements(public.quote_order(pg_temp.cart(1), (select id from public.addresses limit 1), 'pix') -> 'shipping_options') o$q$);
 select pg_temp.val('quote: local delivery', '3210', $q$select public.quote_order(pg_temp.cart(2), (select id from public.addresses limit 1), 'pix', 'SEGREDO10', 'local') ->> 'total_cents'$q$);
 select pg_temp.val('quote: pickup is free', '1710', $q$select public.quote_order(pg_temp.cart(2), (select id from public.addresses limit 1), 'pix', 'SEGREDO10', 'pickup') ->> 'total_cents'$q$);
 select pg_temp.val('estimate: another state gets carrier only', 'standard', $q$select string_agg(o ->> 'method', ',') from jsonb_array_elements(public.estimate_shipping('20040020') -> 'options') o$q$);
 reset role;
+-- Same-day delivery: motorcycle up to the size limits, car above them.
+update public.store_settings set local_moto_max_grams = 50000, local_moto_max_liters = 500, local_car_price_cents = 3000;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+select pg_temp.val('quote: small order by motorcycle', '1500/moto', $q$select concat(q ->> 'shipping_cents', '/', q #>> '{shipping_choice,vehicle}') from public.quote_order(pg_temp.cart(2), (select id from public.addresses limit 1), 'pix', null, 'local') q$q$);
+reset role;
+update public.store_settings set local_moto_max_grams = 1;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+select pg_temp.val('quote: heavy order by car', '3000/car', $q$select concat(q ->> 'shipping_cents', '/', q #>> '{shipping_choice,vehicle}') from public.quote_order(pg_temp.cart(2), (select id from public.addresses limit 1), 'pix', null, 'local') q$q$);
+reset role;
+update public.store_settings set local_moto_max_grams = 50000, local_moto_max_liters = 0.1;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+select pg_temp.val('quote: bulky order by car', 'Entrega no mesmo dia (carro)', $q$select public.quote_order(pg_temp.cart(2), (select id from public.addresses limit 1), 'pix', null, 'local') #>> '{shipping_choice,service}'$q$);
+select pg_temp.try('customer: cheaper car delivery', 'allowed rows=0', 'update public.store_settings set local_car_price_cents = 0');
+reset role;
+update public.store_settings set local_moto_max_grams = 2000, local_moto_max_liters = 12;
 -- Carrier quote (Melhor Envio) cached by the server for cart(2) to customer 1's CEP.
 insert into public.shipping_quotes (zip, origin_zip, items, services, expires_at) values ('01001000', '01310100', private.cart_key(pg_temp.cart(2)),
   '[{"id":2,"service":"Correios SEDEX","price_cents":4230,"min_days":1,"max_days":2},{"id":1,"service":"Correios PAC","price_cents":2490,"min_days":5,"max_days":7}]', now() + interval '1 hour');

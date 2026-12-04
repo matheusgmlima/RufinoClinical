@@ -3,7 +3,16 @@ import { describe, expect, it } from "vitest";
 import { formatBRL } from "@/lib/money";
 import { orderStatusLabel } from "@/lib/orders/status";
 
-import { formatCutoff, shippingDetail, shippingOptionSchema, shippingPrice, sortShippingOptions } from "./options";
+import {
+  formatCutoff,
+  orderShippingLabel,
+  orderShippingShort,
+  shippingDetail,
+  shippingOptionSchema,
+  shippingPrice,
+  shippingTitle,
+  sortShippingOptions,
+} from "./options";
 
 describe("shipping options", () => {
   it("reads the options priced by the database", () => {
@@ -17,6 +26,21 @@ describe("shipping options", () => {
     expect(shippingDetail(parsed[1])).toContain("Chega hoje com pagamento confirmado até 16h, todos os dias.");
     expect(sortShippingOptions(parsed).map((option) => option.method)).toEqual(["local", "pickup", "standard"]);
     expect(() => shippingOptionSchema.parse({ method: "drone", price_cents: 0 })).toThrow();
+  });
+
+  it("names the vehicle of a same-day delivery", () => {
+    const car = shippingOptionSchema.parse({
+      method: "local",
+      vehicle: "car",
+      service: "Entrega no mesmo dia (carro)",
+      price_cents: 3000,
+      cutoff: "16:00",
+    });
+    expect(shippingTitle(car)).toBe("Entrega no mesmo dia (carro)");
+    expect(orderShippingLabel("local", "Entrega no mesmo dia (carro)")).toBe("Entrega no mesmo dia (carro)");
+    expect(orderShippingLabel("local", "Entrega local (moto)")).toBe("Entrega no mesmo dia (motoboy)");
+    expect(orderShippingShort("local", "Entrega no mesmo dia (carro)")).toBe("Carro");
+    expect(orderShippingShort("local", null)).toBe("Motoboy");
   });
 
   it("formats the cutoff hour", () => {
