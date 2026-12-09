@@ -12,7 +12,6 @@ import { getSessionUser } from "@/lib/auth/session";
 import { publicEnv } from "@/lib/env/public";
 import { formatBRL } from "@/lib/money";
 import { productJsonLd } from "@/lib/seo/json-ld";
-import { formatCutoff } from "@/lib/shipping/options";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 
 export async function generateMetadata({ params }: PageProps<"/produtos/[slug]">): Promise<Metadata> {
@@ -135,8 +134,7 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
                         <strong className="font-semibold text-ink">
                           Entrega no mesmo dia em {delivery.local.city ?? "nossa cidade"} e região
                         </strong>{" "}
-                        a partir de {formatBRL(delivery.local.priceCents)}, pagando até {formatCutoff(delivery.local.cutoff)}, todos
-                        os dias
+                        a partir de {formatBRL(delivery.local.priceCents)}, com dia e horário combinados pelo WhatsApp
                       </span>
                     </li>
                   ) : null}

@@ -162,7 +162,6 @@ type Delivery = {
   local_far_km: number;
   local_far_extra_cents: number;
   local_far_car_extra_cents: number;
-  local_delivery_cutoff: string;
   pickup_enabled: boolean;
   pickup_address: string | null;
   pickup_hours: string | null;
@@ -222,20 +221,6 @@ export function DeliveryForm({ delivery }: { delivery: Delivery }) {
               inputMode="decimal"
               defaultValue={centsToField(delivery.local_car_price_cents)}
               error={errors.local_car_price}
-            />
-          </Field>
-          <Field
-            id="local_delivery_cutoff"
-            label="Pago até (horário)"
-            error={errors.local_delivery_cutoff}
-            hint="Vale todos os dias. Depois disso, sai no dia seguinte."
-          >
-            <Input
-              id="local_delivery_cutoff"
-              type="time"
-              defaultValue={delivery.local_delivery_cutoff.slice(0, 5)}
-              hint
-              error={errors.local_delivery_cutoff}
             />
           </Field>
         </div>

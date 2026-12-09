@@ -65,14 +65,11 @@ export function orderShippingShort(method: ShippingMethod, service: string | nul
   return method === "local" && service?.includes("carro") ? "Carro" : SHIPPING_METHOD_SHORT[method];
 }
 
+/** Same-day delivery has no fixed cutoff: the day and time are agreed on WhatsApp. */
+export const LOCAL_DELIVERY_NOTE = "Dia e horário combinados com a responsável pelo WhatsApp, inclusive à noite.";
+
 /** Business days the store takes to post a carrier order. */
 export const HANDLING_DAYS = 2;
-
-/** "16:00" -> "16h", "16:30" -> "16h30". */
-export function formatCutoff(cutoff: string): string {
-  const [hours, minutes] = cutoff.split(":");
-  return `${Number(hours)}h${minutes === "00" ? "" : minutes}`;
-}
 
 export function shippingPrice(option: ShippingOption): string {
   return option.price_cents === 0 ? "Grátis" : formatBRL(option.price_cents);
@@ -82,7 +79,7 @@ export function shippingPrice(option: ShippingOption): string {
 export function shippingDetail(option: ShippingOption): string {
   switch (option.method) {
     case "local":
-      return `Chega hoje com pagamento confirmado até ${formatCutoff(option.cutoff ?? "16:00")}, todos os dias. Depois disso, no dia seguinte.`;
+      return LOCAL_DELIVERY_NOTE;
     case "pickup":
       return "Avisamos quando estiver pronto para retirar.";
     default:

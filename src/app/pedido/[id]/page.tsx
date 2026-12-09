@@ -44,7 +44,10 @@ function statusNote(status: Enums<"order_status">, method: ShippingMethod): stri
     if (status === "shipped") return "Seu pedido está pronto para retirada.";
     if (status === "delivered") return "Pedido retirado. Agradecemos a compra!";
   }
-  if (method === "local" && status === "shipped") return "Seu pedido saiu para entrega e chega ainda hoje.";
+  if (method === "local") {
+    if (status === "paid" || status === "preparing") return "Pagamento confirmado. Combine o dia e o horário da entrega com a gente pelo WhatsApp.";
+    if (status === "shipped") return "Seu pedido saiu para entrega.";
+  }
   return STATUS_NOTE[status];
 }
 
@@ -90,6 +93,11 @@ export default async function OrderPage({ params }: PageProps<"/pedido/[id]">) {
   const address = order.shipping_address as Address;
   const pickupWhatsapp =
     order.shipping_method === "pickup" ? whatsappUrl(`Olá! Quero combinar a retirada do pedido ${formatOrderNumber(order.number)}.`) : null;
+  // Same-day delivery has no fixed hour: the buyer agrees it with the store.
+  const deliveryWhatsapp =
+    order.shipping_method === "local" && ["paid", "preparing"].includes(order.status)
+      ? whatsappUrl(`Olá! Quero combinar a entrega do pedido ${formatOrderNumber(order.number)}.`)
+      : null;
 
   let panel: React.ReactNode;
   if (!open) {
@@ -239,6 +247,19 @@ export default async function OrderPage({ params }: PageProps<"/pedido/[id]">) {
               {address.complement ? `, ${address.complement}` : ""}
               <br />
               {address.district}, {address.city} - {address.state}, {formatCep(address.zip_code)}
+              {deliveryWhatsapp ? (
+                <>
+                  <br />
+                  <a
+                    href={deliveryWhatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-wine hover:underline"
+                  >
+                    Combinar a entrega pelo WhatsApp
+                  </a>
+                </>
+              ) : null}
             </p>
           )}
         </div>

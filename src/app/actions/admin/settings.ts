@@ -181,7 +181,6 @@ const deliverySchema = z.object({
     .transform((value) => Number(value.replace(",", ".")))
     .refine((value) => Number.isFinite(value) && value >= 1 && value <= 200, "Use de 1 a 200 litros.")
     .transform((value) => Math.round(value * 10) / 10),
-  local_delivery_cutoff: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Horário inválido. Exemplo: 16:00."),
   pickup_enabled: z.boolean(),
   pickup_address: optionalText(300, "Máximo de 300 caracteres."),
   pickup_hours: optionalText(200, "Máximo de 200 caracteres."),
@@ -203,7 +202,6 @@ export async function saveDelivery(_prev: FormState, formData: FormData): Promis
     local_far_car_extra_cents: text("local_far_car_extra"),
     local_moto_max_grams: text("local_moto_max_kg"),
     local_moto_max_liters: text("local_moto_max_liters"),
-    local_delivery_cutoff: text("local_delivery_cutoff"),
     pickup_enabled: formData.get("pickup_enabled") === "on",
     pickup_address: text("pickup_address"),
     pickup_hours: text("pickup_hours"),

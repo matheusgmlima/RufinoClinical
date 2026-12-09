@@ -15,7 +15,7 @@ export default async function AdminSettingsPage() {
       .select(
         `pix_discount_percent, max_installments, interest_free_installments, min_installment_cents,
          free_shipping_threshold_cents, origin_zip, local_delivery_enabled, local_delivery_radius_km,
-         local_delivery_price_cents, local_car_price_cents, local_moto_max_grams, local_moto_max_liters, local_far_km, local_far_extra_cents, local_far_car_extra_cents, local_delivery_cutoff, pickup_enabled, pickup_address, pickup_hours, updated_at`,
+         local_delivery_price_cents, local_car_price_cents, local_moto_max_grams, local_moto_max_liters, local_far_km, local_far_extra_cents, local_far_car_extra_cents, pickup_enabled, pickup_address, pickup_hours, updated_at`,
       )
       .single(),
     supabase.from("shipping_rates").select("region, price_cents, min_days, max_days"),

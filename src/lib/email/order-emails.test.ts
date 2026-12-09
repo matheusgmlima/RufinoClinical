@@ -57,9 +57,9 @@ describe("orderEmail", () => {
     const local = { ...order, shipping_method: "local" as const, shipping_tracking_code: null };
     const { subject, text } = orderEmail("shipped", local, SITE);
     expect(subject).toBe("Pedido #1042 saiu para entrega");
-    expect(text).toContain("chega ainda hoje");
+    expect(text).toContain("está a caminho");
     expect(text).not.toContain("Correios");
-    expect(orderEmail("paid", local, SITE).text).toContain("Avisamos quando sair para entrega.");
+    expect(orderEmail("paid", local, SITE).text).toContain("pelo WhatsApp o dia e o horário da entrega");
   });
 
   it("gives the pickup address when a pickup order is ready", () => {

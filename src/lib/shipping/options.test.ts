@@ -4,7 +4,6 @@ import { formatBRL } from "@/lib/money";
 import { orderStatusLabel } from "@/lib/orders/status";
 
 import {
-  formatCutoff,
   orderShippingLabel,
   orderShippingShort,
   shippingDetail,
@@ -23,7 +22,7 @@ describe("shipping options", () => {
     ]);
     expect(parsed.map(shippingPrice)).toEqual([formatBRL(1990), formatBRL(1500), "Grátis"]);
     expect(shippingDetail(parsed[0])).toBe("Postagem em até 2 dias úteis e entrega em 3 a 7 dias úteis.");
-    expect(shippingDetail(parsed[1])).toContain("Chega hoje com pagamento confirmado até 16h, todos os dias.");
+    expect(shippingDetail(parsed[1])).toContain("combinados com a responsável pelo WhatsApp");
     expect(sortShippingOptions(parsed).map((option) => option.method)).toEqual(["local", "pickup", "standard"]);
     expect(() => shippingOptionSchema.parse({ method: "drone", price_cents: 0 })).toThrow();
   });
@@ -41,11 +40,6 @@ describe("shipping options", () => {
     expect(orderShippingLabel("local", "Entrega local (moto)")).toBe("Entrega no mesmo dia (motoboy)");
     expect(orderShippingShort("local", "Entrega no mesmo dia (carro)")).toBe("Carro");
     expect(orderShippingShort("local", null)).toBe("Motoboy");
-  });
-
-  it("formats the cutoff hour", () => {
-    expect(formatCutoff("16:00")).toBe("16h");
-    expect(formatCutoff("09:30")).toBe("9h30");
   });
 
   it("names the steps of courier and pickup orders", () => {
