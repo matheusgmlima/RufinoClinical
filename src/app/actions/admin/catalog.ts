@@ -232,6 +232,10 @@ const variantSchema = z
     height_cm: dimension,
     position,
     is_active: z.boolean(),
+    // Blank keeps the cost as it is.
+    cost_cents: z.union([z.literal(""), cents("Custo inválido. Exemplo: 25,00.")]).transform((value) =>
+      value === "" ? null : value,
+    ),
     initial_stock: z.coerce
       .number({ error: "Use um número inteiro." })
       .int("Use um número inteiro.")
@@ -265,6 +269,7 @@ export async function saveVariant(
     height_cm: text(formData, "height_cm"),
     position: text(formData, "position") || "0",
     is_active: checked(formData, "is_active"),
+    cost_cents: text(formData, "cost").trim(),
     initial_stock: variantId ? "0" : text(formData, "initial_stock") || "0",
   });
   if (!parsed.success) {
@@ -272,10 +277,11 @@ export async function saveVariant(
     // Form field names differ from the columns for the prices.
     errors.price ??= errors.price_cents;
     errors.compare_at_price ??= errors.compare_at_price_cents;
+    errors.cost ??= errors.cost_cents;
     return { status: "error", fieldErrors: errors };
   }
 
-  const { initial_stock, ...values } = parsed.data;
+  const { initial_stock, cost_cents, ...values } = parsed.data;
   const result = variantId
     ? await supabase.from("product_variants").update(values).eq("id", variantId).eq("product_id", productId).select("id")
     : await supabase
@@ -287,6 +293,17 @@ export async function saveVariant(
   }
   const saved = result.data?.[0];
   if (result.error || !saved) return { status: "error", message: "Não foi possível salvar a variante." };
+
+  if (cost_cents !== null) {
+    // Admin-only table (RLS): customers can read variants, never what the store paid.
+    const { error } = await supabase
+      .from("variant_costs")
+      .upsert({ variant_id: saved.id, cost_cents }, { onConflict: "variant_id" });
+    if (error) {
+      refreshProduct(productId);
+      return { status: "error", message: "Variante salva, mas o custo não entrou. Tente de novo." };
+    }
+  }
 
   if (initial_stock > 0) {
     const { error } = await supabase.rpc("adjust_stock", { p_variant_id: saved.id, p_delta: initial_stock });

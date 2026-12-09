@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
+import { ShippingPaidForm } from "@/components/admin/finance-forms";
 import { OrderActions } from "@/components/admin/order-actions";
 import { AdminHeader, Panel, StatusBadge } from "@/components/admin/ui";
 import { OrderSummary } from "@/components/checkout/order-summary";
 import { requireAdmin } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/dates";
+import { formatMargin, orderProfit } from "@/lib/finance/profit";
 import { formatBRL } from "@/lib/money";
 import { orderStatusLabel, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/orders/status";
 import { customerWhatsappUrl } from "@/lib/contact";
@@ -23,7 +25,8 @@ const ORDER_FIELDS = `id, number, status, customer_name, customer_email, custome
   delivered_at, canceled_at,
   items:order_items(product_name, variant_name, sku, quantity, unit_price_cents, total_cents),
   payments(id, provider_payment_id, status, status_detail, method, installments, amount_cents, created_at),
-  note:order_notes(notes)`;
+  note:order_notes(notes),
+  costs:order_costs(goods_cost_cents, shipping_paid_cents, uncosted_items)`;
 
 type Address = {
   recipient_name: string;
@@ -49,8 +52,23 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const { supabase } = await requireAdmin();
-  const { data: order } = await supabase.from("orders").select(ORDER_FIELDS).eq("id", id).maybeSingle();
+  const [{ data: order }, { data: settings }] = await Promise.all([
+    supabase.from("orders").select(ORDER_FIELDS).eq("id", id).maybeSingle(),
+    supabase.from("store_settings").select("fee_card_percent, fee_pix_percent, fee_boleto_cents").single(),
+  ]);
   if (!order) notFound();
+  const sold = ["paid", "preparing", "shipped", "delivered"].includes(order.status);
+  const money =
+    sold && order.costs && settings
+      ? orderProfit(
+          { ...order, ...order.costs },
+          {
+            cardPercent: Number(settings.fee_card_percent),
+            pixPercent: Number(settings.fee_pix_percent),
+            boletoCents: settings.fee_boleto_cents,
+          },
+        )
+      : null;
 
   const address = order.shipping_address as Address;
   const refundable = !!order.gateway_payment_id && ["paid", "preparing", "shipped", "delivered"].includes(order.status);
@@ -128,6 +146,40 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
               total={formatBRL(order.total_cents)}
             />
           </Panel>
+
+          {money && order.costs ? (
+            <Panel title="Financeiro">
+              <dl className="grid gap-2 text-sm">
+                {[
+                  ["Recebido do cliente", formatBRL(money.revenue)],
+                  [`Custo dos produtos${order.costs.uncosted_items ? " (incompleto)" : ""}`, `− ${formatBRL(money.goods)}`],
+                  ["Taxa do Mercado Pago (estimada)", `− ${formatBRL(money.fee)}`],
+                  ["Frete pago", money.shippingMissing ? "a lançar" : `− ${formatBRL(money.shipping)}`],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-4">
+                    <dt className="text-ink-muted">{label}</dt>
+                    <dd className="tabular-nums">{value}</dd>
+                  </div>
+                ))}
+                <div className="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
+                  <dt>Lucro{money.shippingMissing ? " (sem o frete)" : ""}</dt>
+                  <dd className={`tabular-nums ${money.profit < 0 ? "text-wine" : ""}`}>
+                    {formatBRL(money.profit)} · {formatMargin(money.profit, money.revenue)}
+                  </dd>
+                </div>
+              </dl>
+              {order.costs.uncosted_items ? (
+                <p className="mt-3 text-xs text-ink-muted">
+                  {order.costs.uncosted_items} item(ns) sem custo cadastrado quando o pedido foi feito.
+                </p>
+              ) : null}
+              {order.shipping_method !== "pickup" ? (
+                <div className="mt-4 border-t border-line pt-4">
+                  <ShippingPaidForm orderId={order.id} paidCents={order.costs.shipping_paid_cents} />
+                </div>
+              ) : null}
+            </Panel>
+          ) : null}
 
           <Panel title="Cliente">
             <dl className="grid gap-3 text-sm">

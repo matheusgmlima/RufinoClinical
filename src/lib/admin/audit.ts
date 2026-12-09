@@ -20,6 +20,8 @@ export const AUDIT_TABLES = {
   coupons: "Cupons",
   store_settings: "Configurações",
   shipping_rates: "Frete",
+  variant_costs: "Custos",
+  order_costs: "Custos do pedido",
 } as const;
 export type AuditTable = keyof typeof AUDIT_TABLES;
 
@@ -33,6 +35,8 @@ const ENTITY: Record<string, string> = {
   coupons: "cupom",
   store_settings: "configurações",
   shipping_rates: "frete",
+  variant_costs: "custo de compra",
+  order_costs: "custos do pedido",
 };
 
 const FIELD: Record<string, string> = {
@@ -81,6 +85,12 @@ const FIELD: Record<string, string> = {
   shipping_tracking_code: "Rastreio",
   description: "Descrição",
   model_code: "Código do fabricante",
+  cost_cents: "Custo de compra",
+  shipping_paid_cents: "Frete pago",
+  goods_cost_cents: "Custo dos produtos",
+  fee_card_percent: "Taxa do cartão (%)",
+  fee_pix_percent: "Taxa do Pix (%)",
+  fee_boleto_cents: "Taxa do boleto",
   short_description: "Resumo",
   category_id: "Categoria",
   variant_id: "Variante",
@@ -151,6 +161,7 @@ export function auditHref(table: string, rowId: string | null, before: Data, aft
     case "orders":
       return rowId ? `/admin/pedidos/${rowId}` : null;
     case "order_notes":
+    case "order_costs":
       return typeof row?.order_id === "string" ? `/admin/pedidos/${row.order_id}` : null;
     case "products":
       return rowId && after ? `/admin/produtos/${rowId}` : null;

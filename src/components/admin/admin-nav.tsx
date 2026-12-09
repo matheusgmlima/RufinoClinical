@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartLineUp,
   ClockCounterClockwise,
   Gear,
   Package,
@@ -19,6 +20,7 @@ const LINKS: { href: string; label: string; icon: Icon }[] = [
   { href: "/admin/produtos", label: "Produtos", icon: Package },
   { href: "/admin/categorias", label: "Categorias", icon: Tag },
   { href: "/admin/cupons", label: "Cupons", icon: Ticket },
+  { href: "/admin/financeiro", label: "Financeiro", icon: ChartLineUp },
   { href: "/admin/configuracoes", label: "Configurações", icon: Gear },
   { href: "/admin/auditoria", label: "Auditoria", icon: ClockCounterClockwise },
 ];

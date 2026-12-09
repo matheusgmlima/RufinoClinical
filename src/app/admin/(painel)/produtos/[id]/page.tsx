@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Produto" };
 const PRODUCT_FIELDS = `id, category_id, slug, name, brand, model_code, short_description, description, usage_instructions,
   indications, anvisa_registration, is_active, is_featured, position, seo_title, seo_description, updated_at,
   variants:product_variants(id, sku, name, price_cents, compare_at_price_cents, stock_quantity, weight_grams,
-    length_cm, width_cm, height_cm, position, is_active),
+    length_cm, width_cm, height_cm, position, is_active, cost:variant_costs(cost_cents)),
   images:product_images(id, storage_path, alt, position, variant_id)`;
 
 const MOVEMENT_LABEL: Record<string, string> = {
@@ -108,7 +108,7 @@ export default async function AdminProductPage({ params }: PageProps<"/admin/pro
                         Editar preço e embalagem
                       </summary>
                       <div className="pt-4">
-                        <VariantForm productId={product.id} variant={variant} />
+                        <VariantForm productId={product.id} variant={{ ...variant, cost_cents: variant.cost?.cost_cents ?? null }} />
                       </div>
                     </details>
                   </li>

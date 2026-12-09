@@ -255,6 +255,38 @@ export type Database = {
           },
         ]
       }
+      order_costs: {
+        Row: {
+          goods_cost_cents: number
+          order_id: string
+          shipping_paid_cents: number | null
+          uncosted_items: number
+          updated_at: string
+        }
+        Insert: {
+          goods_cost_cents?: number
+          order_id: string
+          shipping_paid_cents?: number | null
+          uncosted_items?: number
+          updated_at?: string
+        }
+        Update: {
+          goods_cost_cents?: number
+          order_id?: string
+          shipping_paid_cents?: number | null
+          uncosted_items?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_costs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_notes: {
         Row: {
           created_at: string
@@ -794,6 +826,9 @@ export type Database = {
       }
       store_settings: {
         Row: {
+          fee_boleto_cents: number
+          fee_card_percent: number
+          fee_pix_percent: number
           free_shipping_threshold_cents: number | null
           id: boolean
           interest_free_installments: number
@@ -817,6 +852,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          fee_boleto_cents?: number
+          fee_card_percent?: number
+          fee_pix_percent?: number
           free_shipping_threshold_cents?: number | null
           id?: boolean
           interest_free_installments?: number
@@ -840,6 +878,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          fee_boleto_cents?: number
+          fee_card_percent?: number
+          fee_pix_percent?: number
           free_shipping_threshold_cents?: number | null
           id?: boolean
           interest_free_installments?: number
@@ -896,6 +937,32 @@ export type Database = {
           type?: string | null
         }
         Relationships: []
+      }
+      variant_costs: {
+        Row: {
+          cost_cents: number
+          updated_at: string
+          variant_id: string
+        }
+        Insert: {
+          cost_cents: number
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          cost_cents?: number
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variant_costs_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: true
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

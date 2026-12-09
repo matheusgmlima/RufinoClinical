@@ -52,9 +52,9 @@ export default async function AdminHomePage() {
       icon: Clock,
     },
     {
-      label: `Vendas no mês · ${sales.length} ${sales.length === 1 ? "pedido" : "pedidos"}`,
+      label: `Faturamento no mês · ${sales.length} ${sales.length === 1 ? "pedido" : "pedidos"}`,
       value: formatBRL(sales.reduce((sum, order) => sum + order.total_cents, 0)),
-      href: "/admin/pedidos",
+      href: "/admin/financeiro",
       icon: ChartLineUp,
     },
   ];

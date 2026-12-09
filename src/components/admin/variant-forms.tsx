@@ -24,6 +24,8 @@ export type VariantValues = {
   height_cm: number;
   position: number;
   is_active: boolean;
+  /** Purchase cost (admin-only table), for the profit report. */
+  cost_cents?: number | null;
 };
 
 const decimal = (value: number) => String(value).replace(".", ",");
@@ -72,6 +74,24 @@ export function VariantForm({ productId, variant }: { productId: string; variant
           </Field>
         )}
       </div>
+      <Field
+        id={`${p}-cost`}
+        label="Custo de compra (R$)"
+        error={errors.cost}
+        hint="Só aparece no painel. Usado no cálculo do lucro."
+        optional
+      >
+        <Input
+          id={`${p}-cost`}
+          name="cost"
+          inputMode="decimal"
+          placeholder="25,00"
+          defaultValue={variant?.cost_cents != null ? centsToField(variant.cost_cents) : ""}
+          className="max-w-40"
+          hint
+          error={errors.cost}
+        />
+      </Field>
 
       <fieldset className="grid gap-3">
         <legend className="mb-2 text-sm font-semibold text-ink">Embalagem (para o frete)</legend>
