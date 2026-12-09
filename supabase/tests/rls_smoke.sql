@@ -295,7 +295,7 @@ reset role;
 update public.store_settings set local_moto_max_grams = 50000, local_moto_max_liters = 0.1;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
-select pg_temp.val('quote: bulky order by car', 'Entrega no mesmo dia (carro)', $q$select public.quote_order(pg_temp.cart(2), (select id from public.addresses limit 1), 'pix', null, 'local') #>> '{shipping_choice,service}'$q$);
+select pg_temp.val('quote: bulky order by car', 'Entrega Flash (carro)', $q$select public.quote_order(pg_temp.cart(2), (select id from public.addresses limit 1), 'pix', null, 'local') #>> '{shipping_choice,service}'$q$);
 select pg_temp.try('customer: cheaper car delivery', 'allowed rows=0', 'update public.store_settings set local_car_price_cents = 0');
 reset role;
 update public.store_settings set local_moto_max_grams = 2000, local_moto_max_liters = 12;

@@ -66,7 +66,7 @@ const FIELD: Record<string, string> = {
   min_installment_cents: "Parcela mínima",
   free_shipping_threshold_cents: "Frete grátis a partir de",
   origin_zip: "CEP do estoque",
-  local_delivery_enabled: "Entrega no mesmo dia",
+  local_delivery_enabled: "Entrega Flash",
   local_delivery_radius_km: "Raio da entrega (km)",
   local_delivery_price_cents: "Preço da entrega local (moto)",
   local_car_price_cents: "Preço da entrega local (carro)",

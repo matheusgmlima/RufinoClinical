@@ -263,7 +263,7 @@ export function CheckoutForm({
                   ? "Calculando as formas de entrega para o seu endereço..."
                   : "Não encontramos formas de entrega para este endereço. Confira o CEP ou fale com a gente."
                 : `Depois do endereço, as opções aparecem aqui: ${[
-                    localCity ? `entrega no mesmo dia em ${localCity} e região` : null,
+                    localCity ? `Entrega Flash em ${localCity} e região` : null,
                     pickup ? "retirada grátis na loja (Pernambuco)" : null,
                     "Correios para todo o Brasil",
                   ]

@@ -27,7 +27,7 @@ export type ShippingOption = z.infer<typeof shippingOptionSchema>;
 
 export const SHIPPING_METHOD_LABEL: Record<ShippingMethod, string> = {
   standard: "Entrega pelos Correios ou transportadora",
-  local: "Entrega no mesmo dia",
+  local: "Entrega Flash",
   pickup: "Retirar na loja",
 };
 
@@ -50,7 +50,7 @@ export function shippingKey(option: Pick<ShippingOption, "method" | "service_id"
 
 /** How an order travels, as saved on it (the carrier service, or the vehicle of a same-day delivery). */
 export function orderShippingLabel(method: ShippingMethod, service: string | null): string {
-  if (method === "local") return service?.includes("carro") ? "Entrega no mesmo dia (carro)" : "Entrega no mesmo dia (motoboy)";
+  if (method === "local") return service?.includes("carro") ? "Entrega Flash (carro)" : "Entrega Flash (motoboy)";
   return method === "standard" && service && service !== "Entrega padrão" ? service : SHIPPING_METHOD_LABEL[method];
 }
 

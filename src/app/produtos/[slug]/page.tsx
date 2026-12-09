@@ -132,7 +132,7 @@ export default async function ProductPage({ params }: PageProps<"/produtos/[slug
                       <Moped size={20} className="shrink-0 text-wine" aria-hidden="true" />
                       <span>
                         <strong className="font-semibold text-ink">
-                          Entrega no mesmo dia em {delivery.local.city ?? "nossa cidade"} e região
+                          Entrega Flash em {delivery.local.city ?? "nossa cidade"} e região
                         </strong>{" "}
                         a partir de {formatBRL(delivery.local.priceCents)}, com dia e horário combinados pelo WhatsApp
                       </span>

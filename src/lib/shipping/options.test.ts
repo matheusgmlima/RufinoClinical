@@ -31,14 +31,14 @@ describe("shipping options", () => {
     const car = shippingOptionSchema.parse({
       method: "local",
       vehicle: "car",
-      service: "Entrega no mesmo dia (carro)",
+      service: "Entrega Flash (carro)",
       price_cents: 3000,
       cutoff: "16:00",
     });
-    expect(shippingTitle(car)).toBe("Entrega no mesmo dia (carro)");
-    expect(orderShippingLabel("local", "Entrega no mesmo dia (carro)")).toBe("Entrega no mesmo dia (carro)");
-    expect(orderShippingLabel("local", "Entrega local (moto)")).toBe("Entrega no mesmo dia (motoboy)");
-    expect(orderShippingShort("local", "Entrega no mesmo dia (carro)")).toBe("Carro");
+    expect(shippingTitle(car)).toBe("Entrega Flash (carro)");
+    expect(orderShippingLabel("local", "Entrega Flash (carro)")).toBe("Entrega Flash (carro)");
+    expect(orderShippingLabel("local", "Entrega local (moto)")).toBe("Entrega Flash (motoboy)");
+    expect(orderShippingShort("local", "Entrega Flash (carro)")).toBe("Carro");
     expect(orderShippingShort("local", null)).toBe("Motoboy");
   });
 

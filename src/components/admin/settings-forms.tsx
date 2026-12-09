@@ -191,10 +191,10 @@ export function DeliveryForm({ delivery }: { delivery: Delivery }) {
       </Field>
 
       <fieldset className="grid gap-4 border-t border-line pt-5">
-        <legend className="sr-only">Entrega no mesmo dia</legend>
+        <legend className="sr-only">Entrega Flash</legend>
         <Checkbox
           id="local_delivery_enabled"
-          label="Entrega no mesmo dia (motoboy ou carro)"
+          label="Entrega Flash (motoboy ou carro)"
           hint="Aparece no checkout para CEPs dentro do raio. A distância é em linha reta e, para muitos CEPs, conta a partir do centro do bairro ou da cidade."
           defaultChecked={delivery.local_delivery_enabled}
         />
