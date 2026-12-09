@@ -144,36 +144,42 @@ export default async function FinancePage({ searchParams }: PageProps<"/admin/fi
       ) : null}
 
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-5">
-        <div className="xl:col-span-3">
+        <div className="min-w-0 xl:col-span-3">
           <Panel title="Vendas do mês">
             {rows.length ? (
-              <div className="-mx-1 overflow-x-auto">
-                <table className="w-full min-w-[560px] text-sm">
-                  <thead className="text-left text-xs text-ink-muted">
-                    <tr>
-                      <th className="px-1 py-2 font-medium">Pedido</th>
-                      <th className="px-1 py-2 text-right font-medium">Recebido</th>
-                      <th className="px-1 py-2 text-right font-medium">Produtos</th>
-                      <th className="px-1 py-2 text-right font-medium">Taxa</th>
-                      <th className="px-1 py-2 text-right font-medium">Frete pago</th>
-                      <th className="px-1 py-2 text-right font-medium">Lucro</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {rows.map(({ order, money }) => (
-                      <tr key={order.id}>
-                        <td className="px-1 py-2.5">
-                          <Link href={`/admin/pedidos/${order.id}`} className="font-semibold text-wine hover:underline">
-                            {formatOrderNumber(order.number)}
-                          </Link>
-                          <span className="block text-xs text-ink-muted">
-                            {order.customer_name.split(" ")[0]} · {order.paid_at ? formatDateTime(order.paid_at) : ""}
-                          </span>
-                        </td>
-                        <td className="px-1 py-2.5 text-right tabular-nums">{formatBRL(money.revenue)}</td>
-                        <td className="px-1 py-2.5 text-right tabular-nums">{formatBRL(money.goods)}</td>
-                        <td className="px-1 py-2.5 text-right tabular-nums">{formatBRL(money.fee)}</td>
-                        <td className="px-1 py-2.5 text-right tabular-nums">
+              <ul className="divide-y divide-line text-sm">
+                {rows.map(({ order, money }) => (
+                  <li key={order.id} className="py-3">
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="min-w-0">
+                        <Link href={`/admin/pedidos/${order.id}`} className="font-semibold text-wine hover:underline">
+                          {formatOrderNumber(order.number)}
+                        </Link>
+                        <span className="block truncate text-xs text-ink-muted">
+                          {order.customer_name.split(" ")[0]} · {order.paid_at ? formatDateTime(order.paid_at) : ""}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className={`block font-semibold tabular-nums ${money.profit < 0 ? "text-wine" : ""}`}>
+                          {formatBRL(money.profit)}
+                        </span>
+                        <span className="text-xs text-ink-muted">lucro</span>
+                      </span>
+                    </div>
+                    <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
+                      {[
+                        ["Recebido", formatBRL(money.revenue)],
+                        ["Produtos", formatBRL(money.goods)],
+                        ["Taxa", formatBRL(money.fee)],
+                      ].map(([label, value]) => (
+                        <div key={label} className="flex justify-between gap-2 sm:block">
+                          <dt className="text-ink-muted">{label}</dt>
+                          <dd className="tabular-nums">{value}</dd>
+                        </div>
+                      ))}
+                      <div className="flex justify-between gap-2 sm:block">
+                        <dt className="text-ink-muted">Frete pago</dt>
+                        <dd className="tabular-nums">
                           {money.shippingMissing ? (
                             <Link href={`/admin/pedidos/${order.id}`} className="font-semibold text-wine hover:underline">
                               Lançar
@@ -181,22 +187,19 @@ export default async function FinancePage({ searchParams }: PageProps<"/admin/fi
                           ) : (
                             formatBRL(money.shipping)
                           )}
-                        </td>
-                        <td className={`px-1 py-2.5 text-right font-semibold tabular-nums ${money.profit < 0 ? "text-wine" : ""}`}>
-                          {formatBRL(money.profit)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        </dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
             ) : (
               <p className="text-sm text-ink-muted">Nenhuma venda paga neste mês.</p>
             )}
           </Panel>
         </div>
 
-        <div className="grid content-start gap-6 xl:col-span-2">
+        <div className="grid min-w-0 content-start gap-6 xl:col-span-2">
           <Panel title="Margem por produto">
             <p className="mb-3 text-xs text-ink-muted">
               Preço de venda menos o custo de compra e a taxa do cartão, sem frete. O custo se edita em cada produto.
