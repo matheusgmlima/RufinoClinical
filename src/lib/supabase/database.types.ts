@@ -938,6 +938,39 @@ export type Database = {
         }
         Relationships: []
       }
+      variant_components: {
+        Row: {
+          bundle_variant_id: string
+          component_variant_id: string
+          quantity: number
+        }
+        Insert: {
+          bundle_variant_id: string
+          component_variant_id: string
+          quantity?: number
+        }
+        Update: {
+          bundle_variant_id?: string
+          component_variant_id?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variant_components_bundle_variant_id_fkey"
+            columns: ["bundle_variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "variant_components_component_variant_id_fkey"
+            columns: ["component_variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       variant_costs: {
         Row: {
           cost_cents: number

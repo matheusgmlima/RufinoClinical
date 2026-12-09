@@ -21,13 +21,16 @@ export const metadata: Metadata = { title: "Produto" };
 const PRODUCT_FIELDS = `id, category_id, slug, name, brand, model_code, short_description, description, usage_instructions,
   indications, anvisa_registration, is_active, is_featured, position, seo_title, seo_description, updated_at,
   variants:product_variants(id, sku, name, price_cents, compare_at_price_cents, stock_quantity, weight_grams,
-    length_cm, width_cm, height_cm, position, is_active, cost:variant_costs(cost_cents)),
+    length_cm, width_cm, height_cm, position, is_active, cost:variant_costs(cost_cents),
+    parts:variant_components!variant_components_bundle_variant_id_fkey(quantity),
+    kits:variant_components!variant_components_component_variant_id_fkey(quantity)),
   images:product_images(id, storage_path, alt, position, variant_id)`;
 
 const MOVEMENT_LABEL: Record<string, string> = {
   order_reserved: "Pedido",
   order_released: "Pedido cancelado",
   admin_adjustment: "Ajuste manual",
+  bundle: "Kit e peças avulsas",
   return: "Devolução",
 };
 
@@ -103,6 +106,16 @@ export default async function AdminProductPage({ params }: PageProps<"/admin/pro
                       variantId={variant.id}
                       stock={variant.stock_quantity}
                     />
+                    {variant.parts.length ? (
+                      <p className="text-xs text-ink-muted">
+                        Kit: o estoque é o número de kits completos que as peças avulsas formam. Mudar aqui muda o
+                        estoque de cada peça.
+                      </p>
+                    ) : variant.kits.length ? (
+                      <p className="text-xs text-ink-muted">
+                        Esta peça também compõe um kit: cada venda ou ajuste aqui atualiza o estoque do kit.
+                      </p>
+                    ) : null}
                     <details className="border-t border-line pt-3">
                       <summary className="cursor-pointer text-sm font-semibold text-wine">
                         Editar preço e embalagem
