@@ -159,6 +159,9 @@ type Delivery = {
   local_car_price_cents: number;
   local_moto_max_grams: number;
   local_moto_max_liters: number;
+  local_far_km: number;
+  local_far_extra_cents: number;
+  local_far_car_extra_cents: number;
   local_delivery_cutoff: string;
   pickup_enabled: boolean;
   pickup_address: string | null;
@@ -235,6 +238,37 @@ export function DeliveryForm({ delivery }: { delivery: Delivery }) {
               error={errors.local_delivery_cutoff}
             />
           </Field>
+        </div>
+        <div className="grid gap-2">
+          <p className="text-sm text-ink-muted">
+            Endereços mais longe do estoque pagam um acréscimo (distância em linha reta, que costuma ser uns 15% menor que o trajeto).
+          </p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <Field id="local_far_km" label="A partir de (km)" error={errors.local_far_km}>
+              <Input
+                id="local_far_km"
+                inputMode="decimal"
+                defaultValue={String(delivery.local_far_km).replace(".", ",")}
+                error={errors.local_far_km}
+              />
+            </Field>
+            <Field id="local_far_extra" label="Acréscimo moto (R$)" error={errors.local_far_extra}>
+              <Input
+                id="local_far_extra"
+                inputMode="decimal"
+                defaultValue={centsToField(delivery.local_far_extra_cents)}
+                error={errors.local_far_extra}
+              />
+            </Field>
+            <Field id="local_far_car_extra" label="Acréscimo carro (R$)" error={errors.local_far_car_extra}>
+              <Input
+                id="local_far_car_extra"
+                inputMode="decimal"
+                defaultValue={centsToField(delivery.local_far_car_extra_cents)}
+                error={errors.local_far_car_extra}
+              />
+            </Field>
+          </div>
         </div>
         <div className="grid gap-2">
           <p className="text-sm text-ink-muted">

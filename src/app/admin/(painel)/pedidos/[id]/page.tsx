@@ -10,6 +10,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
 import { orderStatusLabel, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/orders/status";
+import { customerWhatsappUrl } from "@/lib/contact";
 import { orderShippingLabel } from "@/lib/shipping/options";
 import { formatCep, formatDocument, formatPhone } from "@/lib/validation/br";
 import { formatOrderNumber } from "@/lib/orders/number";
@@ -136,7 +137,23 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
                   {order.customer_email}
                 </a>
               </Detail>
-              {order.customer_phone ? <Detail label="Telefone">{formatPhone(order.customer_phone)}</Detail> : null}
+              {order.customer_phone ? (
+                <Detail label="WhatsApp">
+                  <a
+                    href={
+                      customerWhatsappUrl(
+                        order.customer_phone,
+                        `Olá, ${order.customer_name.split(" ")[0]}! Aqui é da Rufino Clinical, sobre o seu pedido ${formatOrderNumber(order.number)}.`,
+                      ) ?? undefined
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-wine hover:underline"
+                  >
+                    {formatPhone(order.customer_phone)}
+                  </a>
+                </Detail>
+              ) : null}
               {order.customer_document ? (
                 <Detail label={order.customer_document.length === 14 ? "CNPJ" : "CPF"}>
                   {formatDocument(order.customer_document)}

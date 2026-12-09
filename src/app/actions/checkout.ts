@@ -9,7 +9,7 @@ import { ensureCepLocation } from "@/lib/shipping/cep-location";
 import { carrierQuotesEnabled, ensureCarrierQuote } from "@/lib/shipping/melhor-envio";
 import { SHIPPING_METHODS, shippingOptionSchema } from "@/lib/shipping/options";
 import { createClient } from "@/lib/supabase/server";
-import { isValidDocument, onlyDigits } from "@/lib/validation/br";
+import { isValidDocument, isValidPhone, onlyDigits } from "@/lib/validation/br";
 
 // The browser sends only choices (items, address, shipping and carrier service, method, coupon). Every amount comes from
 // quote_order/create_order in the database.
@@ -87,6 +87,7 @@ export async function quoteCheckout(input: unknown): Promise<CheckoutQuote | nul
 const ORDER_ERRORS: Record<string, string> = {
   too_many_pending_orders: "Você já tem 3 pedidos aguardando pagamento. Pague ou cancele um deles em Meus pedidos.",
   document_required: "Informe seu CPF ou CNPJ.",
+  phone_required: "Informe um celular com WhatsApp.",
   address_not_found: "Escolha um endereço de entrega.",
   order_has_problems: "Algum item mudou de preço ou de estoque. Confira o resumo e tente de novo.",
 };
@@ -96,6 +97,11 @@ const placeSchema = checkoutSchema.extend({
     .string()
     .transform(onlyDigits)
     .refine((v) => v === "" || isValidDocument(v)),
+  phone: z
+    .string()
+    .transform(onlyDigits)
+    .refine((v) => v === "" || isValidPhone(v))
+    .default(""),
 });
 
 export async function placeOrder(input: unknown): Promise<{ orderId: string } | { error: string }> {
@@ -106,11 +112,18 @@ export async function placeOrder(input: unknown): Promise<{ orderId: string } | 
   if (!parsed.success) return { error: "Confira os dados do pedido." };
 
   const supabase = await createClient();
-  if (parsed.data.document) {
+  const { document, phone } = parsed.data;
+  if (document || phone) {
     // RLS limits the update to the buyer's own profile; column grants to these fields.
-    const { error } = await supabase.from("profiles").update({ document: parsed.data.document }).eq("id", user.id);
-    if (error) return { error: "Não foi possível salvar o CPF ou CNPJ." };
+    const { error } = await supabase
+      .from("profiles")
+      .update({ ...(document ? { document } : {}), ...(phone ? { phone } : {}) })
+      .eq("id", user.id);
+    if (error) return { error: "Não foi possível salvar seus dados." };
   }
+  // The store tells the buyer on WhatsApp when the order leaves: no order without a phone.
+  const { data: profile } = await supabase.from("profiles").select("phone").eq("id", user.id).maybeSingle();
+  if (!profile?.phone) return { error: ORDER_ERRORS.phone_required };
 
   // Same caches as the quote the buyer saw (they may have expired since).
   await priceCheckout(supabase, parsed.data);

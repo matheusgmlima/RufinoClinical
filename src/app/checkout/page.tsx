@@ -17,7 +17,7 @@ export default async function CheckoutPage() {
       .select("id, label, recipient_name, zip_code, street, number, complement, district, city, state, is_default")
       .order("is_default", { ascending: false })
       .order("created_at"),
-    supabase.from("profiles").select("full_name, document").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("full_name, document, phone").eq("id", user.id).maybeSingle(),
     getStoreSettings(),
     getDeliverySettings(),
   ]);
@@ -30,6 +30,7 @@ export default async function CheckoutPage() {
         addresses={addresses ?? []}
         defaultName={profile?.full_name ?? ""}
         needsDocument={!profile?.document}
+        needsPhone={!profile?.phone}
         pixDiscountPercent={settings.pixDiscountPercent}
         card={settings}
         pickup={delivery.pickup}

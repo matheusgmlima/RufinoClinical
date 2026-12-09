@@ -2,14 +2,15 @@ import "server-only";
 
 import { z } from "zod";
 
+import { publicEnv } from "@/lib/env/public";
 import { allowExternalLookup } from "@/lib/security/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { UFS } from "@/lib/validation/br";
 
-// BrasilAPI (v2) gives the city, the state and, for most CEPs, coordinates; ViaCEP is the fallback.
-// The coordinates are often the center of the city or neighborhood, so the distance to the stock
-// tells whether a courier reaches the address, not the exact route.
+// BrasilAPI (v2) gives the city and the state (ViaCEP is the fallback); the point comes from
+// OpenStreetMap, or BrasilAPI's coordinates (often the city center) when OSM does not know the CEP.
+// The distance to the stock is a straight line, not the route.
 const coordinate = (min: number, max: number) =>
   z
     .string()
@@ -43,8 +44,41 @@ async function fetchPlaceViaCep(cep: string): Promise<Place | null> {
   }
 }
 
+// OpenStreetMap (Nominatim) has a point for each CEP: BrasilAPI often answers with the city
+// center, which puts every address of the city at the same spot and the courier distance at 0 km.
+// Free service with a fair-use policy (one request per second, an identifying User-Agent); only
+// CEPs never seen before reach it, already rate-limited by allowExternalLookup.
+const nominatimSchema = z
+  .array(z.object({ lat: coordinate(-34, 6), lon: coordinate(-75, -28) }))
+  .max(1);
+
+async function fetchPoint(cep: string): Promise<{ latitude: number; longitude: number } | null> {
+  try {
+    const url = new URL("https://nominatim.openstreetmap.org/search");
+    url.search = new URLSearchParams({
+      format: "json",
+      limit: "1",
+      countrycodes: "br",
+      postalcode: `${cep.slice(0, 5)}-${cep.slice(5)}`,
+    }).toString();
+    const res = await fetch(url, {
+      headers: { "User-Agent": `${new URL(publicEnv.NEXT_PUBLIC_SITE_URL).host} shipping` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return null;
+    const point = nominatimSchema.safeParse(await res.json()).data?.[0];
+    return point ? { latitude: Number(point.lat.toFixed(6)), longitude: Number(point.lon.toFixed(6)) } : null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchPlace(cep: string): Promise<Place | null> {
-  return (await fetchPlaceBrasilApi(cep)) ?? (await fetchPlaceViaCep(cep));
+  const [place, point] = await Promise.all([
+    fetchPlaceBrasilApi(cep).then(async (found) => found ?? (await fetchPlaceViaCep(cep))),
+    fetchPoint(cep),
+  ]);
+  return place && point ? { ...place, ...point } : place;
 }
 
 async function fetchPlaceBrasilApi(cep: string): Promise<Place | null> {

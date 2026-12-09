@@ -20,7 +20,7 @@ import {
   sortShippingOptions,
   type ShippingMethod,
 } from "@/lib/shipping/options";
-import { formatCep, formatDocument, isValidDocument, onlyDigits } from "@/lib/validation/br";
+import { formatCep, formatDocument, formatPhone, isValidDocument, isValidPhone, onlyDigits } from "@/lib/validation/br";
 
 import { OrderSummary } from "./order-summary";
 
@@ -37,6 +37,8 @@ type Props = {
   addresses: (AddressValues & { id: string })[];
   defaultName: string;
   needsDocument: boolean;
+  /** No phone on the profile yet: asked here, to tell the buyer on WhatsApp when the order leaves. */
+  needsPhone: boolean;
   pixDiscountPercent: number;
   card: CardTerms;
   pickup: DeliverySettings["pickup"];
@@ -98,6 +100,7 @@ export function CheckoutForm({
   addresses,
   defaultName,
   needsDocument,
+  needsPhone,
   pixDiscountPercent,
   card,
   pickup,
@@ -121,6 +124,8 @@ export function CheckoutForm({
   const [couponError, setCouponError] = useState<string | null>(null);
   const [documentDigits, setDocumentDigits] = useState("");
   const [documentTouched, setDocumentTouched] = useState(false);
+  const [phoneDigits, setPhoneDigits] = useState("");
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -178,13 +183,14 @@ export function CheckoutForm({
   }
 
   const documentOk = !needsDocument || isValidDocument(documentDigits);
+  const phoneOk = !needsPhone || isValidPhone(phoneDigits);
   const cheapestCarrier = quote?.shipping_options.find((option) => option.method === "standard");
   const selectedShipping =
     shipping.method === "standard" && shipping.serviceId === null && cheapestCarrier
       ? shippingKey(cheapestCarrier)
       : shippingKey({ method: shipping.method, service_id: shipping.serviceId ?? undefined });
   const blocking = quote?.problems.filter((p) => !p.problem.startsWith("coupon_")) ?? [];
-  const canPlace = enabled && selectedId && quote && blocking.length === 0 && documentOk && !quoting && !placing;
+  const canPlace = enabled && selectedId && quote && blocking.length === 0 && documentOk && phoneOk && !quoting && !placing;
   const offer = quote && method === "credit_card" ? cardOffer(quote.total_cents, card) : null;
   const claim = cardClaim(card) ?? "à vista";
 
@@ -200,6 +206,7 @@ export function CheckoutForm({
         method,
         coupon,
         document: documentDigits,
+        phone: phoneDigits,
       }).catch(
         () => ({ error: "Sem conexão com a loja. Confira sua internet e tente de novo." }),
       );
@@ -288,6 +295,27 @@ export function CheckoutForm({
             })
           ) : null}
         </fieldset>
+
+        {needsPhone ? (
+          <Field
+            id="phone"
+            label="Celular com WhatsApp"
+            hint="Avisamos por aqui quando o pedido sair para entrega."
+            error={phoneTouched && !phoneOk ? "Celular inválido. Use DDD + número." : undefined}
+          >
+            <Input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              value={formatPhone(phoneDigits)}
+              onChange={(e) => setPhoneDigits(onlyDigits(e.target.value).slice(0, 11))}
+              onBlur={() => setPhoneTouched(true)}
+              error={phoneTouched && !phoneOk ? "invalid" : undefined}
+              hint
+            />
+          </Field>
+        ) : null}
 
         {needsDocument ? (
           <Field

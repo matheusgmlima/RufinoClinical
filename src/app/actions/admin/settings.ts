@@ -161,6 +161,14 @@ const deliverySchema = z.object({
     .transform((value) => Math.round(value * 10) / 10),
   local_delivery_price_cents: localPrice,
   local_car_price_cents: localPrice,
+  local_far_km: z
+    .string()
+    .trim()
+    .transform((value) => Number(value.replace(",", ".")))
+    .refine((value) => Number.isFinite(value) && value >= 1 && value <= 60, "Use de 1 a 60 km.")
+    .transform((value) => Math.round(value * 10) / 10),
+  local_far_extra_cents: localPrice,
+  local_far_car_extra_cents: localPrice,
   local_moto_max_grams: z
     .string()
     .trim()
@@ -190,6 +198,9 @@ export async function saveDelivery(_prev: FormState, formData: FormData): Promis
     local_delivery_radius_km: text("local_delivery_radius_km"),
     local_delivery_price_cents: text("local_delivery_price"),
     local_car_price_cents: text("local_car_price"),
+    local_far_km: text("local_far_km"),
+    local_far_extra_cents: text("local_far_extra"),
+    local_far_car_extra_cents: text("local_far_car_extra"),
     local_moto_max_grams: text("local_moto_max_kg"),
     local_moto_max_liters: text("local_moto_max_liters"),
     local_delivery_cutoff: text("local_delivery_cutoff"),
@@ -201,6 +212,8 @@ export async function saveDelivery(_prev: FormState, formData: FormData): Promis
     const errors = fieldErrors(parsed.error);
     errors.local_delivery_price ??= errors.local_delivery_price_cents;
     errors.local_car_price ??= errors.local_car_price_cents;
+    errors.local_far_extra ??= errors.local_far_extra_cents;
+    errors.local_far_car_extra ??= errors.local_far_car_extra_cents;
     errors.local_moto_max_kg ??= errors.local_moto_max_grams;
     return { status: "error", fieldErrors: errors };
   }

@@ -804,6 +804,9 @@ export type Database = {
           local_moto_max_grams: number
           local_moto_max_liters: number
           local_delivery_radius_km: number
+          local_far_car_extra_cents: number
+          local_far_extra_cents: number
+          local_far_km: number
           max_installments: number
           min_installment_cents: number
           origin_zip: string | null
@@ -824,6 +827,9 @@ export type Database = {
           local_moto_max_grams?: number
           local_moto_max_liters?: number
           local_delivery_radius_km?: number
+          local_far_car_extra_cents?: number
+          local_far_extra_cents?: number
+          local_far_km?: number
           max_installments?: number
           min_installment_cents?: number
           origin_zip?: string | null
@@ -844,6 +850,9 @@ export type Database = {
           local_moto_max_grams?: number
           local_moto_max_liters?: number
           local_delivery_radius_km?: number
+          local_far_car_extra_cents?: number
+          local_far_extra_cents?: number
+          local_far_km?: number
           max_installments?: number
           min_installment_cents?: number
           origin_zip?: string | null
