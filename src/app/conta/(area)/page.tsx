@@ -7,6 +7,7 @@ import { FormAlert } from "@/components/ui/field";
 import { formatLongDate } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
 import { ORDER_STATUS_TONE, orderStatusLabel } from "@/lib/orders/status";
+import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { formatOrderNumber } from "@/lib/orders/number";
 
@@ -14,10 +15,14 @@ export const metadata: Metadata = { title: "Meus pedidos" };
 
 export default async function OrdersPage({ searchParams }: PageProps<"/conta">) {
   const { senha } = await searchParams;
+  const user = await requireUser("/conta");
   const supabase = await createClient();
+  // Only the buyer's own orders: RLS also lets admins read every order, and this page is the
+  // customer's view even when an admin opens it.
   const { data: orders } = await supabase
     .from("orders")
     .select("id, number, status, shipping_method, total_cents, created_at, items:order_items(product_name, quantity)")
+    .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(50);
 
