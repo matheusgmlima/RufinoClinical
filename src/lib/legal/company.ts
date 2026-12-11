@@ -13,7 +13,7 @@ export const COMPANY = {
   /** Street, number, district, city - UF, CEP. */
   address: "Rua Desembargador Motta Júnior, 54, Casa Amarela, Recife - PE, CEP 52051-360",
   email: "rufinoclinical@gmail.com",
-  phone: "(81) 99999-0804",
+  phone: "(81) 98898-3590",
   /** Encarregado pelo tratamento de dados pessoais. */
   dpoName: "Matheus Guilherme Moreira de Lima",
   dpoEmail: "rufinoclinical@gmail.com",
