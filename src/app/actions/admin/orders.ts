@@ -124,3 +124,18 @@ export async function refundOrder(id: string): Promise<ActionResult> {
     };
   }
 }
+
+/**
+ * Hides a canceled (never paid) order from the lists, or brings it back. Owner only: the database
+ * checks it again (archive_order) and refuses paid orders, which are sales records.
+ */
+export async function archiveOrder(id: string, archive: boolean): Promise<ActionResult> {
+  const supabase = await adminClient();
+  if (!supabase || !orderId.safeParse(id).success) return { error: "Acesso negado. Entre de novo no painel." };
+  const { data, error } = await supabase.rpc("archive_order", { p_order_id: id, p_archive: archive });
+  if (error) return { error: "Só a conta dona da loja pode arquivar pedidos." };
+  if (!data) return { error: "Só pedidos cancelados podem ser arquivados." };
+  refresh(id);
+  revalidatePath("/conta");
+  return { notice: archive ? "Pedido arquivado." : "Pedido de volta às listas." };
+}

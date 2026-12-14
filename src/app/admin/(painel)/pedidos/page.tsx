@@ -20,10 +20,11 @@ export const metadata: Metadata = { title: "Pedidos" };
 const PAGE_SIZE = 20;
 const STATUSES = Object.keys(ORDER_STATUS_LABEL) as Enums<"order_status">[];
 
-type Filters = { status?: Enums<"order_status">; q?: string; pagina?: number };
+type Filters = { status?: Enums<"order_status">; q?: string; pagina?: number; arquivados?: boolean };
 
-function href({ status, q, pagina }: Filters) {
+function href({ status, q, pagina, arquivados }: Filters) {
   const params = new URLSearchParams();
+  if (arquivados) params.set("arquivados", "1");
   if (status) params.set("status", status);
   if (q) params.set("q", q);
   if (pagina && pagina > 1) params.set("pagina", String(pagina));
@@ -44,6 +45,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
           .slice(0, 80)
       : "";
   const page = Math.min(Math.max(1, Number(params.pagina) || 1), 500);
+  // Archived (canceled, never paid) orders only show up in their own view.
+  const archived = params.arquivados === "1";
 
   let query = supabase
     .from("orders")
@@ -52,6 +55,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
     })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  query = archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   if (status) query = query.eq("status", status);
   if (/^\d{1,12}$/.test(q)) query = query.eq("number", Number(q));
   else if (q) query = query.or(`customer_name.ilike."%${q}%",customer_email.ilike."%${q}%"`);
@@ -60,7 +64,10 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
   return (
     <>
-      <AdminHeader title="Pedidos" lead={`${count ?? 0} ${count === 1 ? "pedido" : "pedidos"}`} />
+      <AdminHeader
+        title={archived ? "Pedidos arquivados" : "Pedidos"}
+        lead={`${count ?? 0} ${count === 1 ? "pedido" : "pedidos"}`}
+      />
 
       <nav aria-label="Filtrar por status" className="-mx-4 mb-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         <ul className="flex gap-2">
@@ -68,20 +75,34 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
             <li key={value ?? "all"}>
               <PendingLink
                 href={href({ status: value, q })}
-                aria-current={value === status ? "page" : undefined}
+                aria-current={!archived && value === status ? "page" : undefined}
                 className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium ${
-                  value === status ? "bg-wine text-cream" : "border border-line bg-white text-ink hover:border-wine/40"
+                  !archived && value === status
+                    ? "bg-wine text-cream"
+                    : "border border-line bg-white text-ink hover:border-wine/40"
                 }`}
               >
                 {value ? ORDER_STATUS_LABEL[value] : "Todos"}
               </PendingLink>
             </li>
           ))}
+          <li>
+            <PendingLink
+              href={href({ arquivados: true, q })}
+              aria-current={archived ? "page" : undefined}
+              className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium ${
+                archived ? "bg-wine text-cream" : "border border-dashed border-line bg-white text-ink-muted hover:border-wine/40"
+              }`}
+            >
+              Arquivados
+            </PendingLink>
+          </li>
         </ul>
       </nav>
 
       <Form action="/admin/pedidos" className="mb-6 flex max-w-xl gap-2" role="search">
         {status ? <input type="hidden" name="status" value={status} /> : null}
+        {archived ? <input type="hidden" name="arquivados" value="1" /> : null}
         <label htmlFor="q" className="sr-only">
           Buscar por número, nome ou e-mail
         </label>
@@ -137,7 +158,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
       {pages > 1 ? (
         <nav aria-label="Páginas" className="mt-6 flex items-center justify-between gap-4 text-sm">
           {page > 1 ? (
-            <PendingLink href={href({ status, q, pagina: page - 1 })} className="rounded-md font-semibold text-wine hover:underline">
+            <PendingLink href={href({ status, q, pagina: page - 1, arquivados: archived })} className="rounded-md font-semibold text-wine hover:underline">
               ← Anteriores
             </PendingLink>
           ) : (
@@ -147,7 +168,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
             Página {page} de {pages}
           </span>
           {page < pages ? (
-            <PendingLink href={href({ status, q, pagina: page + 1 })} className="rounded-md font-semibold text-wine hover:underline">
+            <PendingLink href={href({ status, q, pagina: page + 1, arquivados: archived })} className="rounded-md font-semibold text-wine hover:underline">
               Próximos →
             </PendingLink>
           ) : (

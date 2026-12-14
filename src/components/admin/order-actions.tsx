@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 
-import { advanceOrder, refundOrder, saveOrderNotes, type ActionResult } from "@/app/actions/admin/orders";
+import { advanceOrder, archiveOrder, refundOrder, saveOrderNotes, type ActionResult } from "@/app/actions/admin/orders";
 import { Button } from "@/components/ui/button";
 import { Field, FormAlert, Input, inputClass } from "@/components/ui/field";
 import type { Enums } from "@/lib/supabase/database.types";
@@ -122,6 +122,34 @@ export function OrderActions({ orderId, status, shippingMethod, notes, refundabl
           Salvar observações
         </Button>
       </form>
+    </div>
+  );
+}
+
+/** Owner only: hides a canceled order from the lists (it stays saved and can come back). */
+export function ArchiveOrder({ orderId, archived }: { orderId: string; archived: boolean }) {
+  const [pending, start] = useTransition();
+  const [result, setResult] = useState<ActionResult>({});
+  return (
+    <div className="grid gap-3">
+      {result.error ? <FormAlert>{result.error}</FormAlert> : null}
+      {result.notice ? <FormAlert tone="success">{result.notice}</FormAlert> : null}
+      <p className="text-sm text-ink-muted">
+        {archived
+          ? "Pedido arquivado: não aparece nas listas do painel nem na conta do cliente."
+          : "Pedido cancelado, sem pagamento. Arquivar tira ele das listas; continua guardado e dá para desfazer."}
+      </p>
+      <Button
+        variant="secondary"
+        disabled={pending}
+        className="justify-self-start"
+        onClick={() => {
+          setResult({});
+          start(async () => setResult(await archiveOrder(orderId, !archived).catch(() => OFFLINE)));
+        }}
+      >
+        {pending ? "Salvando..." : archived ? "Desarquivar" : "Arquivar pedido"}
+      </Button>
     </div>
   );
 }

@@ -28,6 +28,7 @@ export default async function AdminHomePage() {
     supabase
       .from("orders")
       .select("id, number, status, shipping_method, customer_name, total_cents, created_at")
+      .is("archived_at", null)
       .order("created_at", { ascending: false })
       .limit(8),
     supabase

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { ShippingPaidForm } from "@/components/admin/finance-forms";
-import { OrderActions } from "@/components/admin/order-actions";
+import { ArchiveOrder, OrderActions } from "@/components/admin/order-actions";
 import { AdminHeader, Panel, StatusBadge } from "@/components/admin/ui";
 import { OrderSummary } from "@/components/checkout/order-summary";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Pedido" };
 
 const ORDER_FIELDS = `id, number, status, customer_name, customer_email, customer_phone, customer_document,
   shipping_address, shipping_method, shipping_service, shipping_tracking_code, subtotal_cents, discount_cents, payment_discount_cents, shipping_cents,
-  total_cents, payment_method, installments, coupon_code, gateway_payment_id, created_at, paid_at, shipped_at,
+  total_cents, payment_method, installments, coupon_code, gateway_payment_id, created_at, paid_at, shipped_at, archived_at,
   delivered_at, canceled_at,
   items:order_items(product_name, variant_name, sku, quantity, unit_price_cents, total_cents),
   payments(id, provider_payment_id, status, status_detail, method, installments, amount_cents, created_at),
@@ -52,9 +52,10 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const { supabase } = await requireAdmin();
-  const [{ data: order }, { data: settings }] = await Promise.all([
+  const [{ data: order }, { data: settings }, { data: isOwner }] = await Promise.all([
     supabase.from("orders").select(ORDER_FIELDS).eq("id", id).maybeSingle(),
     supabase.from("store_settings").select("fee_card_percent, fee_pix_percent, fee_boleto_cents").single(),
+    supabase.rpc("is_store_owner"),
   ]);
   if (!order) notFound();
   const sold = ["paid", "preparing", "shipped", "delivered"].includes(order.status);
@@ -136,6 +137,12 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
         </div>
 
         <div className="grid content-start gap-6">
+          {isOwner && order.status === "canceled" ? (
+            <Panel title="Arquivo">
+              <ArchiveOrder orderId={order.id} archived={!!order.archived_at} />
+            </Panel>
+          ) : null}
+
           <Panel title="Ações">
             <OrderActions
               orderId={order.id}

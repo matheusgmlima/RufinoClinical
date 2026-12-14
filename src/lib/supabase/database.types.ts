@@ -321,6 +321,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          archived_at: string | null
           canceled_at: string | null
           carrier_service_id: number | null
           coupon_code: string | null
@@ -354,6 +355,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          archived_at?: string | null
           canceled_at?: string | null
           carrier_service_id?: number | null
           coupon_code?: string | null
@@ -387,6 +389,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          archived_at?: string | null
           canceled_at?: string | null
           carrier_service_id?: number | null
           coupon_code?: string | null
@@ -1011,6 +1014,10 @@ export type Database = {
         Returns: { email: string; phone: string | null }[]
       }
       admin_status: { Args: never; Returns: string }
+      archive_order: {
+        Args: { p_archive?: boolean; p_order_id: string }
+        Returns: boolean
+      }
       cancel_order: { Args: { p_order_id: string }; Returns: boolean }
       consume_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number }
@@ -1028,6 +1035,7 @@ export type Database = {
         Returns: Json
       }
       delete_my_account: { Args: never; Returns: undefined }
+      is_store_owner: { Args: never; Returns: boolean }
       estimate_shipping: {
         Args: { p_goods_cents?: number; p_items?: Json; p_zip: string }
         Returns: Json

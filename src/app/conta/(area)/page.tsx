@@ -23,6 +23,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/conta">) 
     .from("orders")
     .select("id, number, status, shipping_method, total_cents, created_at, items:order_items(product_name, quantity)")
     .eq("user_id", user.id)
+    .is("archived_at", null)
     .order("created_at", { ascending: false })
     .limit(50);
 
