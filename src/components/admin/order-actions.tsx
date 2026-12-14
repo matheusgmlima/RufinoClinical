@@ -126,7 +126,7 @@ export function OrderActions({ orderId, status, shippingMethod, notes, refundabl
   );
 }
 
-/** Owner only: hides a canceled order from the lists (it stays saved and can come back). */
+/** Owner only: hides a canceled or refunded order from the lists (it stays saved and can come back). */
 export function ArchiveOrder({ orderId, archived }: { orderId: string; archived: boolean }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<ActionResult>({});
@@ -137,7 +137,7 @@ export function ArchiveOrder({ orderId, archived }: { orderId: string; archived:
       <p className="text-sm text-ink-muted">
         {archived
           ? "Pedido arquivado: não aparece nas listas do painel nem na conta do cliente."
-          : "Pedido cancelado, sem pagamento. Arquivar tira ele das listas; continua guardado e dá para desfazer."}
+          : "Pedido cancelado ou reembolsado. Arquivar tira ele das listas; continua guardado e dá para desfazer."}
       </p>
       <Button
         variant="secondary"

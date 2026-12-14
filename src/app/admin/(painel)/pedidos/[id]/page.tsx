@@ -137,7 +137,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
         </div>
 
         <div className="grid content-start gap-6">
-          {isOwner && order.status === "canceled" ? (
+          {isOwner && (order.status === "canceled" || order.status === "refunded") ? (
             <Panel title="Arquivo">
               <ArchiveOrder orderId={order.id} archived={!!order.archived_at} />
             </Panel>
