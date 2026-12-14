@@ -18,6 +18,8 @@ type MercadoPagoSdk = new (
 declare global {
   interface Window {
     MercadoPago?: MercadoPagoSdk;
+    /** Device fingerprint the Mercado Pago SDK creates for its fraud check. */
+    MP_DEVICE_SESSION_ID?: string;
   }
 }
 
@@ -50,6 +52,9 @@ const STYLE = {
     borderRadiusFull: "9999px",
   },
 };
+
+// The security script reads which page it is on from this attribute (not in next/script's types).
+const SECURITY_ATTRS = { view: "checkout" } as Record<string, string>;
 
 const LOAD_ERROR = "O formulário do cartão não carregou. Atualize a página ou faça um novo pedido com Pix.";
 
@@ -92,7 +97,7 @@ export function CardPayment({ orderId, lastDecline, amountCents, email, document
           },
           onSubmit: async (card: unknown) => {
             setMessage(null);
-            const result = await payWithCard(orderId, card).catch(() => ({
+            const result = await payWithCard(orderId, card, window.MP_DEVICE_SESSION_ID ?? null).catch(() => ({
               approved: false,
               message: "Sem conexão com a loja. Confira sua internet antes de tentar de novo.",
             }));
@@ -111,6 +116,9 @@ export function CardPayment({ orderId, lastDecline, amountCents, email, document
 
   return (
     <div className="space-y-4">
+      {/* Mercado Pago's device fingerprint (MP_DEVICE_SESSION_ID), sent with the payment: without it
+          the fraud check declines many legitimate cards as "high_risk". */}
+      <Script src="https://www.mercadopago.com/v2/security.js" {...SECURITY_ATTRS} />
       <Script src="https://sdk.mercadopago.com/js/v2" onReady={() => setSdkReady(true)} />
       {message ? <FormAlert>{message}</FormAlert> : null}
       {!formReady && !message ? (

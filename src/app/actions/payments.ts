@@ -63,8 +63,20 @@ const cardSchema = z.object({
   }),
 });
 
-export async function payWithCard(orderId: string, input: unknown): Promise<{ approved: boolean; message?: string }> {
+// MP_DEVICE_SESSION_ID set by Mercado Pago's script; only passed on to Mercado Pago.
+const deviceIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_.:-]{8,512}$/)
+  .nullable()
+  .catch(null);
+
+export async function payWithCard(
+  orderId: string,
+  input: unknown,
+  device: unknown = null,
+): Promise<{ approved: boolean; message?: string }> {
   const card = cardSchema.safeParse(input);
+  const deviceId = deviceIdSchema.parse(device);
   const found = card.success ? await payableOrder(orderId) : null;
   if (!card.success || !found || found.order.payment_method !== "credit_card") {
     return { approved: false, message: "Não foi possível pagar este pedido. Atualize a página." };
@@ -82,7 +94,7 @@ export async function payWithCard(orderId: string, input: unknown): Promise<{ ap
   }
 
   try {
-    const { outcome, status, statusDetail } = await createCardPayment(found.order, card.data);
+    const { outcome, status, statusDetail } = await createCardPayment(found.order, card.data, deviceId);
     revalidatePath(`/pedido/${orderId}`);
     if (outcome === "paid" || outcome === "already_paid") return { approved: true };
     if (status === "processing" || status === "in_review") return { approved: false, message: REVIEWING };

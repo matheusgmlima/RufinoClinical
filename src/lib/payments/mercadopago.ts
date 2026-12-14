@@ -52,7 +52,10 @@ function errorReason(body: { errors?: unknown } | null) {
     .slice(0, 400);
 }
 
-async function mp(path: string, init: { body?: unknown; idempotencyKey?: string } = {}): Promise<unknown> {
+async function mp(
+  path: string,
+  init: { body?: unknown; idempotencyKey?: string; deviceId?: string | null } = {},
+): Promise<unknown> {
   if (!serverEnv.MP_ACCESS_TOKEN) throw new Error("Mercado Pago is not configured");
   const res = await fetch(`${API}${path}`, {
     method: init.body === undefined ? "GET" : "POST",
@@ -60,6 +63,9 @@ async function mp(path: string, init: { body?: unknown; idempotencyKey?: string 
       Authorization: `Bearer ${serverEnv.MP_ACCESS_TOKEN}`,
       "Content-Type": "application/json",
       ...(init.idempotencyKey ? { "X-Idempotency-Key": init.idempotencyKey } : {}),
+      // Device fingerprint from Mercado Pago's own script in the buyer's browser: its fraud check
+      // rejects many legitimate cards ("high_risk") without it.
+      ...(init.deviceId ? { "X-meli-session-id": init.deviceId } : {}),
     },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     signal: AbortSignal.timeout(15_000),
@@ -160,7 +166,7 @@ type ShippingSnapshot = {
 };
 
 const PAYABLE_FIELDS =
-  "id, number, status, total_cents, shipping_cents, payment_method, customer_name, customer_email, customer_document, shipping_address, expires_at, items:order_items(sku, product_name, variant_name, quantity, unit_price_cents)";
+  "id, number, status, total_cents, shipping_cents, payment_method, customer_name, customer_email, customer_document, customer_phone, shipping_address, expires_at, items:order_items(sku, product_name, variant_name, quantity, unit_price_cents)";
 
 export async function loadPayableOrder(supabase: Awaited<ReturnType<typeof createClient>>, orderId: string) {
   const { data } = await supabase.from("orders").select(PAYABLE_FIELDS).eq("id", orderId).maybeSingle();
@@ -186,6 +192,10 @@ function payerOf(order: PayableOrder, email: string) {
     email,
     ...splitName(order.customer_name),
     identification: { type: document.length === 14 ? "CNPJ" : "CPF", number: document },
+    // A phone that matches the buyer also helps the fraud check approve the card.
+    ...(order.customer_phone && /^\d{10,11}$/.test(order.customer_phone)
+      ? { phone: { area_code: order.customer_phone.slice(0, 2), number: order.customer_phone.slice(2) } }
+      : {}),
   };
 }
 
@@ -234,7 +244,7 @@ export type CardInput = {
 };
 
 /** Charges a tokenized card (the card data itself never reaches this server). */
-export async function createCardPayment(order: PayableOrder, card: CardInput) {
+export async function createCardPayment(order: PayableOrder, card: CardInput, deviceId: string | null = null) {
   const payer = {
     ...payerOf(order, TEST_MODE ? "test@testuser.com" : card.payer.email),
     identification: card.payer.identification,
@@ -251,7 +261,7 @@ export async function createCardPayment(order: PayableOrder, card: CardInput) {
   let created: MpOrder;
   try {
     // Card tokens are single-use, so every attempt is a new order with a new idempotency key.
-    created = mpOrderSchema.parse(await mp("/v1/orders", { body, idempotencyKey: randomUUID() }));
+    created = mpOrderSchema.parse(await mp("/v1/orders", { body, idempotencyKey: randomUUID(), deviceId }));
   } catch (err) {
     // 402: the order exists but the card was declined; the details come from the API.
     if (!(err instanceof MpError && err.status === 402 && err.orderId)) throw err;
