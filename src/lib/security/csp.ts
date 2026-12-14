@@ -16,7 +16,12 @@ const MP_CONNECT = [
 const MP_FRAMES = ["https://secure-fields.mercadopago.com", "https://api-static.mercadopago.com"];
 const MP_ASSETS = "https://http2.mlstatic.com";
 // Device fingerprint the SDK sends to Mercado Pago's anti-fraud (blocking it lowers card approval).
-const MP_DEVICE = ["https://www.mercadolibre.com", "https://www.mercadolivre.com"];
+const MP_DEVICE = [
+  "https://www.mercadolibre.com",
+  "https://www.mercadolivre.com",
+  "https://www.mercadopago.com",
+  "https://www.mercadopago.com.br",
+];
 
 /**
  * Strict, nonce-based Content Security Policy.

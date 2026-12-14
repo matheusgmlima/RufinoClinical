@@ -43,6 +43,7 @@ describe("buildCsp", () => {
     );
     expect(directive(csp, "connect-src")).toContain("https://api.mercadopago.com");
     expect(directive(csp, "connect-src")).toContain("https://www.mercadolivre.com"); // anti-fraud device id
+    expect(directive(csp, "img-src")).toContain("https://www.mercadopago.com.br"); // device fingerprint pixels
     expect(directive(csp, "script-src")).not.toContain("https:");
   });
 
