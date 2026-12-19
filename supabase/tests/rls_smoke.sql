@@ -95,6 +95,7 @@ select pg_temp.try('anon: list admin contacts', 'blocked', 'select * from public
 select pg_temp.try('anon: read purchase costs', 'blocked', 'select * from public.variant_costs');
 select pg_temp.try('anon: read order costs', 'blocked', 'select * from public.order_costs');
 select pg_temp.try('anon: archive an order', 'blocked', $q$select public.archive_order('00000000-0000-0000-0000-0000000000d1')$q$);
+select pg_temp.try('anon: swap an order item', 'blocked', $q$select public.swap_order_item('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-00000000b001')$q$);
 select pg_temp.try('anon: take stock alerts', 'blocked', 'select * from public.take_stock_alerts()');
 reset role;
 

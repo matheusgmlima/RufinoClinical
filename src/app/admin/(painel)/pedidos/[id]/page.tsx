@@ -5,6 +5,8 @@ import { z } from "zod";
 
 import { ShippingPaidForm } from "@/components/admin/finance-forms";
 import { ArchiveOrder, OrderActions } from "@/components/admin/order-actions";
+import { OrderItems, type AdminOrderItem } from "@/components/admin/order-items";
+import { productImageUrl } from "@/lib/catalog/images";
 import { AdminHeader, Panel, StatusBadge } from "@/components/admin/ui";
 import { OrderSummary } from "@/components/checkout/order-summary";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -23,7 +25,9 @@ const ORDER_FIELDS = `id, number, status, customer_name, customer_email, custome
   shipping_address, shipping_method, shipping_service, shipping_tracking_code, subtotal_cents, discount_cents, payment_discount_cents, shipping_cents,
   total_cents, payment_method, installments, coupon_code, gateway_payment_id, created_at, paid_at, shipped_at, archived_at,
   delivered_at, canceled_at,
-  items:order_items(product_name, variant_name, sku, quantity, unit_price_cents, total_cents),
+  items:order_items(id, variant_id, product_name, variant_name, sku, quantity, unit_price_cents, total_cents,
+    variant:product_variants(stock_quantity, product:products(id, slug, is_active, brand, model_code,
+      images:product_images(storage_path, alt, position)))),
   payments(id, provider_payment_id, status, status_detail, method, installments, amount_cents, created_at),
   note:order_notes(notes),
   costs:order_costs(goods_cost_cents, shipping_paid_cents, uncosted_items)`;
@@ -71,6 +75,58 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
         )
       : null;
 
+  // Same-price swap (a wrong size or model picked by the customer), until the order leaves.
+  const swappable = ["pending_payment", "paid", "preparing"].includes(order.status);
+  const prices = [...new Set(order.items.map((item) => item.unit_price_cents))];
+  const { data: candidates } = swappable
+    ? await supabase
+        .from("product_variants")
+        .select("id, name, price_cents, stock_quantity, product:products!inner(name, is_active)")
+        .eq("is_active", true)
+        .eq("product.is_active", true)
+        .in("price_cents", prices)
+    : { data: null };
+  const inOrder = new Set(order.items.map((item) => item.variant_id));
+  const items: AdminOrderItem[] = order.items.map((item) => {
+    const product = item.variant?.product ?? null;
+    return {
+      id: item.id,
+      productName: item.product_name,
+      variantName: item.variant_name,
+      sku: item.sku,
+      quantity: item.quantity,
+      totalCents: item.total_cents,
+      product: product
+        ? {
+            id: product.id,
+            slug: product.slug,
+            isActive: product.is_active,
+            brand: product.brand,
+            modelCode: product.model_code,
+            stock: item.variant?.stock_quantity ?? 0,
+            images: product.images
+              .toSorted((a, b) => a.position - b.position)
+              .map((image) => ({ url: productImageUrl(image.storage_path), alt: image.alt })),
+          }
+        : null,
+      swapOptions: candidates
+        ? candidates
+            .filter(
+              (option) =>
+                option.price_cents === item.unit_price_cents &&
+                option.stock_quantity >= item.quantity &&
+                !inOrder.has(option.id),
+            )
+            .map((option) => ({
+              variantId: option.id,
+              label: `${option.product.name} · ${option.name}`,
+              stock: option.stock_quantity,
+            }))
+            .toSorted((a, b) => a.label.localeCompare(b.label))
+        : null,
+    };
+  });
+
   const address = order.shipping_address as Address;
   const refundable = !!order.gateway_payment_id && ["paid", "preparing", "shipped", "delivered"].includes(order.status);
   const timeline = [
@@ -95,8 +151,10 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="grid content-start gap-6 xl:col-span-2">
           <Panel title="Itens">
-            <OrderSummary lines={order.items} totals={order} />
-            <p className="mt-3 text-xs text-ink-muted">SKUs: {order.items.map((item) => item.sku).join(", ")}</p>
+            <OrderItems orderId={order.id} items={items} />
+            <div className="mt-2 border-t border-line pt-4">
+              <OrderSummary lines={[]} totals={order} />
+            </div>
           </Panel>
 
           <Panel title="Pagamentos">

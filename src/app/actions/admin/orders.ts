@@ -139,3 +139,26 @@ export async function archiveOrder(id: string, archive: boolean): Promise<Action
   revalidatePath("/conta");
   return { notice: archive ? "Pedido arquivado." : "Pedido de volta às listas." };
 }
+
+const SWAP_ERRORS: Record<string, string> = {
+  order_closed: "Este pedido já saiu ou foi encerrado: não dá mais para trocar itens.",
+  same_variant: "Escolha um produto diferente do atual.",
+  already_in_order: "Esse produto já está no pedido.",
+  unavailable: "Esse produto não está à venda.",
+  price_differs: "Só dá para trocar por um produto do mesmo preço.",
+  insufficient_stock: "Não há estoque suficiente desse produto.",
+  not_found: "Item não encontrado. Atualize a página.",
+};
+
+/** Swaps an item for another variant at the same price; the database checks every rule again. */
+export async function swapOrderItem(id: string, itemId: string, variantId: string): Promise<ActionResult> {
+  const supabase = await adminClient();
+  if (!supabase || ![id, itemId, variantId].every((value) => orderId.safeParse(value).success)) {
+    return { error: "Acesso negado. Entre de novo no painel." };
+  }
+  const { data, error } = await supabase.rpc("swap_order_item", { p_item_id: itemId, p_variant_id: variantId });
+  if (error) return { error: "Não foi possível trocar o item. Atualize a página e tente de novo." };
+  if (data !== "ok") return { error: SWAP_ERRORS[data] ?? "Não foi possível trocar o item." };
+  refresh(id);
+  return { notice: "Item trocado. Estoque e custo do pedido atualizados." };
+}
