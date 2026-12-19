@@ -1036,6 +1036,10 @@ export type Database = {
       }
       delete_my_account: { Args: never; Returns: undefined }
       is_store_owner: { Args: never; Returns: boolean }
+      change_order_shipping: {
+        Args: { p_option: string; p_order_id: string }
+        Returns: string
+      }
       swap_order_item: {
         Args: { p_item_id: string; p_variant_id: string }
         Returns: string

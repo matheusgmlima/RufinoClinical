@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ShippingPaidForm } from "@/components/admin/finance-forms";
 import { ArchiveOrder, OrderActions } from "@/components/admin/order-actions";
 import { OrderItems, type AdminOrderItem } from "@/components/admin/order-items";
+import { ShippingChange } from "@/components/admin/shipping-change";
 import { productImageUrl } from "@/lib/catalog/images";
 import { AdminHeader, Panel, StatusBadge } from "@/components/admin/ui";
 import { OrderSummary } from "@/components/checkout/order-summary";
@@ -299,6 +300,11 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
                 </Detail>
               ) : null}
             </dl>
+            {swappable ? (
+              <div className="mt-4 border-t border-line pt-4">
+                <ShippingChange orderId={order.id} />
+              </div>
+            ) : null}
           </Panel>
         </div>
       </div>

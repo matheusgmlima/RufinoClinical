@@ -162,3 +162,24 @@ export async function swapOrderItem(id: string, itemId: string, variantId: strin
   refresh(id);
   return { notice: "Item trocado. Estoque e custo do pedido atualizados." };
 }
+
+const SHIPPING_OPTIONS = ["moto", "car", "pickup", "pac", "sedex"] as const;
+const SHIPPING_ERRORS: Record<string, string> = {
+  order_closed: "Este pedido já saiu ou foi encerrado: não dá mais para mudar a entrega.",
+  unchanged: "O pedido já está com essa forma de entrega.",
+  not_found: "Pedido não encontrado. Atualize a página.",
+};
+
+/** Changes how the order travels (the customer asked for it); the amounts stay as charged. */
+export async function changeOrderShipping(id: string, option: string): Promise<ActionResult> {
+  const supabase = await adminClient();
+  const parsed = z.enum(SHIPPING_OPTIONS).safeParse(option);
+  if (!supabase || !orderId.safeParse(id).success || !parsed.success) {
+    return { error: "Acesso negado. Entre de novo no painel." };
+  }
+  const { data, error } = await supabase.rpc("change_order_shipping", { p_order_id: id, p_option: parsed.data });
+  if (error) return { error: "Não foi possível mudar a entrega. Atualize a página e tente de novo." };
+  if (data !== "ok") return { error: SHIPPING_ERRORS[data] ?? "Não foi possível mudar a entrega." };
+  refresh(id);
+  return { notice: "Forma de entrega alterada." };
+}
